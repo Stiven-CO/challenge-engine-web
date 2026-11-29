@@ -163,6 +163,22 @@ details.advanced[open] summary { margin-bottom: 16px; }
 .datos .grupo { grid-column: 1 / -1; color: var(--text); font-weight: 600; padding: 10px 0 2px; border-bottom: none; }
 .datos .vacio { grid-column: 1 / -1; color: var(--muted); border-bottom: none; }
 
+/* ---------- gráficas ---------- */
+h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.grafica { position: relative; }
+.grafica svg { display: block; width: 100%; height: auto; overflow: visible; }
+.detalle__card .grafica { margin-top: 12px; }
+.grafica__eje { font-size: 11px; fill: var(--muted); font-family: var(--font); font-variant-numeric: tabular-nums; }
+.grafica__valor { font-size: 11px; fill: var(--text); font-weight: 500; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.grafica__tip { position: absolute; z-index: 5; pointer-events: none; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.5; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+.grafica__vacia { margin: 12px 0 0; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--muted); }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda__linea { display: inline-block; width: 18px; height: 2px; border-radius: 1px; }
+.leyenda__linea--punteada { background: none; border-top: 2px dotted currentColor; height: 0; }
+.leyenda__linea--guiones { background: none; border-top: 2px dashed currentColor; height: 0; }
+
 /* ---------- embudo ---------- */
 .funnel { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
 .funnel__row { display: grid; grid-template-columns: 170px 1fr 64px; align-items: center; gap: 12px; font-size: 13px; }

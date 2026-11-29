@@ -480,7 +480,22 @@
     }
     $("#ruina").innerHTML = filasRuina;
     pintarDetalle(r, params, estado.reglas || {}, retiros);
+    pintarGraficas(r, params, estado.reglas || {});
     $("#estado-guardado").classList.add("hidden");
+  }
+
+  // ---------------------------------------------------------------- gráficas
+  function pintarGraficas(r, params, reglas) {
+    const k = r.crecimiento?.trayectorias?.[0]?.length - 1;
+    $("#crecimiento-nota").textContent = k > 0
+      ? `8 trayectorias posibles durante ${k} pruebas compradas una tras otra, reinvirtiendo los retiros` +
+        (params.n_pruebas > k ? ` (tu capital paga ${params.n_pruebas.toLocaleString("es-CO")}; la gráfica llega hasta ${k}).` : ".") +
+        " Cada trayectoria se detiene donde el capital ya no alcanza para la siguiente prueba."
+      : "8 trayectorias posibles comprando una prueba tras otra y reinvirtiendo los retiros.";
+    Graficas.crecimiento($("#graf-crecimiento"), r.crecimiento,
+      { coste: reglas.coste_examen || 0, ev: r.EV_per_challenge_usd, capital: params.capital_negocio });
+    Graficas.distribucion($("#graf-distribucion"), r.histograma_X_i);
+    Graficas.ciclos($("#graf-ciclos"), r.ciclo_al_fallar_hist, r.p_fail_fondeo);
   }
 
   // ---------------------------------------------------------------- detalle: métricas complementarias

@@ -277,6 +277,18 @@
           <thead><tr><th>Pruebas compradas</th><th class="num">Prob. de ruina</th><th class="num">Resultado esperado</th></tr></thead>
           <tbody id="ruina"></tbody>
         </table>
+        <div class="stack" style="gap:10px;max-width:960px">
+          <div>
+            <h4>Cómo podría evolucionar tu capital para pruebas</h4>
+            <p class="muted small" id="crecimiento-nota">8 trayectorias posibles comprando una prueba tras otra y reinvirtiendo los retiros.</p>
+          </div>
+          <div class="leyenda">
+            <span><i class="leyenda__linea" style="background:#8a5a2b"></i>Trayectoria posible</span>
+            <span><i class="leyenda__linea leyenda__linea--punteada" style="color:#2b2a27"></i>Resultado esperado</span>
+            <span><i class="leyenda__linea leyenda__linea--guiones" style="color:#a33a2f"></i>Ruina: no alcanza para la siguiente prueba</span>
+          </div>
+          <div id="graf-crecimiento"></div>
+        </div>
       </div>
 
       <div class="stack detalle">
@@ -287,7 +299,8 @@
         <div class="grid-2">
           <div class="card detalle__card">
             <h4>Rango de resultados por prueba</h4>
-            <p class="muted small">Retiros cobrados menos el costo de la prueba, ordenados de peor a mejor.</p>
+            <p class="muted small">Retiros cobrados menos el costo de la prueba: qué tan seguido sale cada resultado.</p>
+            <div id="graf-distribucion"></div>
             <dl class="datos" id="det-rango"></dl>
           </div>
           <div class="card detalle__card">
@@ -298,6 +311,7 @@
           <div class="card detalle__card">
             <h4>Dónde se pierde la cuenta fondeada</h4>
             <p class="muted small">Entre las pruebas que perdieron la cuenta en fondeo, en qué ciclo de retiro ocurrió.</p>
+            <div id="graf-ciclos"></div>
             <dl class="datos" id="det-ciclos"></dl>
           </div>
           <div class="card detalle__card">
@@ -338,6 +352,7 @@
   </footer>
 
   <script src="assets/js/common.js"></script>
+  <script src="assets/js/graficas.js"></script>
   <script src="assets/js/simular.js"></script>
 </body>
 </html>

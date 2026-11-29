@@ -11,10 +11,13 @@ const PUENTE_PY = `
 import json, math
 import numpy as np
 from engine.derivation import combinar
-from engine.challenge_engine_sim import simulate, business_risk
+from engine.challenge_engine_sim import simulate, business_risk, sample_growth_paths
 
 K_RUINA = [1, 3, 5, 10, 20, 40]
 MAX_K_RUINA = 200   # tope de la fila "tu capital" (igual que MAX_PRUEBAS_RUINA en simular.js)
+MAX_K_CRECIMIENTO = 100   # horizonte de la grafica de crecimiento: pruebas que paga el capital, tope 100
+K_CRECIMIENTO_SIN_COSTO = 40   # si la prueba no tiene costo no hay "pruebas que paga el capital"
+BINS_HISTOGRAMA = 30
 
 def _limpiar(x):
     """Convierte a tipos JSON validos: numpy -> python, NaN/inf -> None, claves -> str."""
@@ -49,6 +52,10 @@ def ejecutar(payload_json):
     ks = sorted(set(K_RUINA + ([min(int(n_capital), MAX_K_RUINA)] if n_capital else [])))
     r["business_risk"] = business_risk(muestra, ks, capital_negocio=float(prm["capital_negocio"]),
                                        coste_examen=float(config["coste_examen"]))
+    k_crec = min(int(n_capital), MAX_K_CRECIMIENTO) if n_capital else K_CRECIMIENTO_SIN_COSTO
+    r["crecimiento"] = {"trayectorias": sample_growth_paths(muestra, float(prm["capital_negocio"]), k_crec, n_sample_paths=8)}
+    conteos, bordes = np.histogram(muestra, bins=BINS_HISTOGRAMA)
+    r["histograma_X_i"] = {"bordes": bordes, "fracciones": conteos / len(muestra)}
     r["percentiles_X_i_usd"] = {q: float(np.percentile(muestra, q)) for q in (5, 25, 50, 75, 95)}
     return json.dumps(_limpiar({"ok": True, "avisos": avisos, "config": config, "resultado": r}))
 `;
