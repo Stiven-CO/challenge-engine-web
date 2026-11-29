@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Challenge Engine — Historial</title>
+  <meta name="description" content="Simulaciones guardadas en este navegador.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <ul class="nav__links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="simular.html">Simular</a></li>
+        <li><a href="comparar.html">Comparar</a></li>
+        <li><a href="historial.html" aria-current="page">Historial</a></li>
+        <li><a href="ayuda.html">Ayuda</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page stack">
+    <div class="section-title">
+      <h2>Historial de simulaciones</h2>
+      <div class="actions">
+        <button type="button" class="btn btn--secondary" id="btn-exportar">Exportar JSON</button>
+        <label class="btn btn--secondary" for="importar">Importar JSON</label>
+        <input type="file" id="importar" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
+    <p class="muted small">Las simulaciones se guardan solo en este navegador. Exporta el archivo JSON para respaldarlas o llevarlas a otro equipo.</p>
+    <div id="estado" class="notice hidden" role="status"></div>
+
+    <div id="vacio" class="card card--surface hidden">
+      <h3>Aún no hay simulaciones guardadas</h3>
+      <p class="muted small" style="margin-top:6px">Ejecuta una simulación y pulsa «Guardar» en la pantalla de resultados.</p>
+      <div class="actions" style="margin-top:14px"><a class="btn" href="simular.html">Ir a Simular</a></div>
+    </div>
+
+    <table class="table" id="tabla">
+      <thead>
+        <tr>
+          <th>Nombre</th><th>Fecha</th><th>Sistema</th>
+          <th class="num">Valor esperado</th><th class="num">Mediana</th><th class="num">Prob. ganancia</th><th class="num">Retiros prom.</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>Challenge Engine · proyecto de portafolio</span>
+      <span>Estimaciones estadísticas, no asesoría financiera.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script>
+  "use strict";
+  (() => {
+    const filas = document.getElementById("filas");
+    const estado = document.getElementById("estado");
+
+    function avisar(texto, tipo) {
+      estado.className = `notice notice--${tipo}`;
+      estado.textContent = texto;
+    }
+    function descripcionSistema(c) {
+      const s = c.entrada.sistema;
+      const origen = s.origen === "archivo" ? (c.entrada.archivo?.nombre || "archivo") : `sintético ${CE.pct(s.pi, 0)}`;
+      return `${origen} · R:R ${CE.num(s.rr)} · ${CE.usd(s.riesgo)}`;
+    }
+    function pintar() {
+      const lista = CE.listarCorridas();
+      document.getElementById("vacio").classList.toggle("hidden", lista.length > 0);
+      document.getElementById("tabla").classList.toggle("hidden", lista.length === 0);
+      document.getElementById("btn-exportar").disabled = lista.length === 0;
+      filas.innerHTML = lista.map(c => {
+        const r = c.resultado;
+        const signo = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+        return `<tr>
+          <td><a href="simular.html?run=${encodeURIComponent(c.id)}">${CE.escapar(c.nombre)}</a></td>
+          <td class="muted">${CE.escapar(CE.fecha(c.fecha))}</td>
+          <td class="muted">${CE.escapar(descripcionSistema(c))}</td>
+          <td class="num ${signo(r.EV_per_challenge_usd)}">${CE.usd(r.EV_per_challenge_usd)}</td>
+          <td class="num ${signo(r.median_X_i_usd)}">${CE.usd(r.median_X_i_usd)}</td>
+          <td class="num">${CE.pct(r.p_X_i_positive)}</td>
+          <td class="num">${CE.num(r.avg_n_payouts)}</td>
+          <td class="num"><a class="btn btn--ghost" href="simular.html?run=${encodeURIComponent(c.id)}">Abrir</a>
+            <button type="button" class="btn btn--ghost" data-borrar="${CE.escapar(c.id)}">Eliminar</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    filas.addEventListener("click", e => {
+      const id = e.target.dataset?.borrar;
+      if (!id) return;
+      const c = CE.obtenerCorrida(id);
+      const boton = e.target;
+      if (boton.dataset.confirmar !== "1") {   // confirmación en dos clics, sin diálogos del navegador
+        boton.dataset.confirmar = "1";
+        boton.textContent = "¿Seguro?";
+        boton.classList.add("btn--danger");
+        setTimeout(() => { if (boton.isConnected) { boton.dataset.confirmar = ""; boton.textContent = "Eliminar"; boton.classList.remove("btn--danger"); } }, 3000);
+        return;
+      }
+      CE.eliminarCorrida(id);
+      pintar();
+      avisar(`Se eliminó «${c?.nombre ?? id}».`, "info");
+    });
+
+    document.getElementById("btn-exportar").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(CE.listarCorridas(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `challenge-engine-historial-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("importar").addEventListener("change", async e => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      try {
+        const datos = JSON.parse(await f.text());
+        if (!Array.isArray(datos)) throw new Error("el archivo no contiene una lista de simulaciones.");
+        const validas = datos.filter(c => c && typeof c.id === "string" && c.entrada && c.resultado);
+        const actuales = CE.listarCorridas();
+        const ids = new Set(actuales.map(c => c.id));
+        const nuevas = validas.filter(c => !ids.has(c.id));
+        if (!CE.escribirCorridas([...nuevas, ...actuales])) throw new Error("el almacenamiento del navegador no está disponible.");
+        pintar();
+        avisar(`Importadas ${nuevas.length} simulaciones${validas.length - nuevas.length ? ` (${validas.length - nuevas.length} ya existían)` : ""}.`, "ok");
+      } catch (err) {
+        avisar(`No se pudo importar: ${err.message}`, "error");
+      }
+    });
+
+    pintar();
+  })();
+  </script>
+</body>
+</html>

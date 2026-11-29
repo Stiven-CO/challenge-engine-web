@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Challenge Engine — Ayuda</title>
+  <meta name="description" content="Conceptos, funcionamiento del motor, cómo leer los resultados y formato del archivo de trades.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <ul class="nav__links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="simular.html">Simular</a></li>
+        <li><a href="comparar.html">Comparar</a></li>
+        <li><a href="historial.html">Historial</a></li>
+        <li><a href="ayuda.html" aria-current="page">Ayuda</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page stack stack--lg">
+    <div class="stack">
+      <h1>Ayuda</h1>
+      <nav class="toc" aria-label="Contenido">
+        <a href="#video">Video de demostración</a>
+        <a href="#challenge">Qué es un challenge</a>
+        <a href="#conceptos">Conceptos</a>
+        <a href="#motor">Cómo simula el motor</a>
+        <a href="#resultados">Cómo leer los resultados</a>
+        <a href="#formato">Formato del archivo</a>
+        <a href="#limites">Limitaciones</a>
+        <a href="#proyecto">Sobre el proyecto</a>
+      </nav>
+    </div>
+
+    <section class="prose" id="video">
+      <h2>Video de demostración</h2>
+      <p class="muted">Recorrido por el sitio y explicación de cómo se construyó: diseño en Figma, estructura HTML/CSS y ejecución del motor Python en el navegador.</p>
+      <div class="video" id="contenedor-video">El video se publicará aquí.</div>
+    </section>
+
+    <section class="prose" id="challenge">
+      <h2>Qué es un challenge de fondeo</h2>
+      <p>Una firma de fondeo ofrece operar una cuenta con su capital a cambio de superar una prueba pagada. La cadena completa tiene dos fases:</p>
+      <ul>
+        <li><strong>Evaluación:</strong> alcanzar una meta de ganancia sin que la cuenta pierda más de un límite (la pérdida máxima).</li>
+        <li><strong>Fondeo:</strong> con la cuenta fondeada se opera por <em>ciclos de retiro</em>. Al completar la meta del ciclo se cobra un retiro, del que el trader recibe un porcentaje. Si en cualquier ciclo se toca la pérdida máxima, la cuenta se pierde, pero los retiros ya cobrados se conservan.</li>
+      </ul>
+      <p>La pregunta que responde Challenge Engine es económica: <strong>¿cuánto dinero deja, en promedio y en el caso típico, cada prueba que compras</strong> con tu sistema y las reglas de esa firma?</p>
+    </section>
+
+    <section class="prose" id="conceptos">
+      <h2>Conceptos</h2>
+      <table class="table">
+        <thead><tr><th style="width:24%">Término</th><th>Qué significa</th><th style="width:30%">Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td>Tasa de acierto</td><td>Porcentaje de trades ganadores.</td><td>60 % = de cada 10 trades, ganas 6.</td></tr>
+          <tr><td>Riesgo (1R)</td><td>Lo que pierde un trade perdedor, en USD. Es la unidad de medida.</td><td>Riesgo 150 USD → 1R = 150 USD.</td></tr>
+          <tr><td>R:R</td><td>Ganancia de un trade ganador comparada con la pérdida de uno perdedor.</td><td>R:R 2 con riesgo 150 → gana 300.</td></tr>
+          <tr><td>Expectativa (E)</td><td>Ganancia promedio por trade, en R: E = acierto × R:R − (1 − acierto).</td><td>60 %, R:R 1 → E = +0,20 R.</td></tr>
+          <tr><td>Pérdida máxima</td><td>Cuánto puede caer la cuenta antes de perder la prueba. Puede ser fija o seguir al máximo alcanzado (dinámica).</td><td>Cuenta 25K con pérdida máxima de 1.000.</td></tr>
+          <tr><td>Límite diario</td><td>Pérdida máxima en un solo día. Al tocarlo se deja de operar ese día, pero la cuenta sigue viva.</td><td>Límite 600 → tras perder 600 se para hasta mañana.</td></tr>
+          <tr><td>Consistencia</td><td>El mejor día no puede superar un porcentaje de la ganancia total. Obliga a repartir la ganancia en varios días.</td><td>50 %: con 2.000 de ganancia, ningún día puede pasar de 1.000.</td></tr>
+          <tr><td>Valor esperado por prueba</td><td>Promedio de (retiros cobrados − costo de la prueba) sobre todas las pruebas simuladas.</td><td>+120 USD = en promedio cada prueba deja 120.</td></tr>
+          <tr><td>Riesgo de ruina</td><td>Probabilidad de quedarte sin capital para comprar pruebas antes de que la ventaja se manifieste.</td><td>30 % con 10 pruebas y 500 USD.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="prose" id="motor">
+      <h2>Cómo simula el motor</h2>
+      <p>El motor no inventa el resultado de cada trade: lo toma de tu archivo de trades o de un historial sintético generado con tu tasa de acierto. Lo que simula son las <strong>reglas de la firma</strong> aplicadas trade a trade.</p>
+      <ul>
+        <li><strong>Bootstrap por bloques de días.</strong> Cada prueba simulada recorre días de tu historial tomados en bloques consecutivos (5 días por defecto), empezando en puntos al azar. Así se conservan las rachas reales, algo que se perdería al barajar trades sueltos.</li>
+        <li><strong>Reglas en orden.</strong> Para cada trade se revisa primero la consistencia (si ganar rompería el tope, ese día no se opera más), luego el resultado, luego la pérdida máxima, la meta de evaluación y el límite diario.</li>
+        <li><strong>Cierre de día.</strong> Al cerrar cada día se actualiza la pérdida máxima dinámica, se cuentan los días del ciclo y, si se alcanzó la meta, se cobra el retiro.</li>
+        <li><strong>Miles de pruebas en paralelo.</strong> Todo está vectorizado con NumPy: miles de pruebas avanzan día a día al mismo tiempo.</li>
+      </ul>
+      <p>El resultado de cada prueba no es binario (aprobado o reprobado): una cuenta puede cobrar dos retiros y perderse en el tercer ciclo, y esos dos retiros cuentan.</p>
+    </section>
+
+    <section class="prose" id="resultados">
+      <h2>Cómo leer los resultados</h2>
+      <ul>
+        <li><strong>Valor esperado vs. resultado típico.</strong> Es habitual que el valor esperado sea positivo mientras la mediana es negativa: la mayoría de las pruebas pierden su costo y unas pocas encadenan varios retiros. Ese perfil solo es rentable si puedes sostener muchos intentos.</li>
+        <li><strong>Embudo.</strong> Muestra qué porcentaje de pruebas llega al menos a cada punto: pasar la evaluación, cobrar el primer retiro, el segundo, etc. Una caída fuerte entre dos pasos indica qué regla está frenando tu sistema.</li>
+        <li><strong>Riesgo de ruina.</strong> Remuestrea los resultados para estimar la probabilidad de agotar tu capital comprando N pruebas seguidas. Un valor esperado positivo con riesgo de ruina alto significa que necesitas más capital, menos riesgo por trade o un sistema más estable.</li>
+        <li><strong>Pruebas sin resolver.</strong> Si una parte de las pruebas no termina dentro del horizonte, sube el horizonte en los parámetros avanzados; de lo contrario los resultados subestiman los retiros.</li>
+      </ul>
+    </section>
+
+    <section class="prose" id="formato">
+      <h2>Formato del archivo de trades</h2>
+      <p>Un CSV con una fila por trade ya cerrado y dos columnas. Puedes exportarlo de MetaTrader, NinjaTrader o cualquier plataforma de backtest.</p>
+      <ul>
+        <li><code>timestamp</code>: fecha y hora de entrada en formato ISO (<code>AAAA-MM-DD</code> o <code>AAAA-MM-DDTHH:MM:SS</code>). Los trades de un mismo día se procesan en orden cronológico.</li>
+        <li><code>exit_reason</code>: <code>1</code> si el trade ganó (tocó el objetivo) y <code>-1</code> si perdió (tocó el stop).</li>
+      </ul>
+      <pre class="sample">timestamp,exit_reason
+2024-10-03T09:30:00,1
+2024-10-03T11:15:00,-1
+2024-10-04T10:05:00,1
+2024-10-07T09:45:00,-1</pre>
+      <p>Los días sin trades dentro del rango cuentan como días de calendario. El tamaño en USD de cada trade no viene del archivo: lo defines con el riesgo y el R:R del paso 2, para poder evaluar el mismo historial con distintos tamaños.</p>
+      <p><a class="btn btn--secondary" href="assets/ejemplo_trades.csv" download>Descargar archivo de ejemplo</a></p>
+    </section>
+
+    <section class="prose" id="limites">
+      <h2>Limitaciones</h2>
+      <ul>
+        <li>Los resultados dependen de que las reglas ingresadas coincidan con las vigentes de la firma. Verifícalas siempre con la firma.</li>
+        <li>El historial de trades se trata como representativo del futuro. Si tu sistema cambia de comportamiento, la simulación no lo anticipa.</li>
+        <li>El archivo solo trae el resultado final de cada trade, no el recorrido del precio. Cuando la firma vigila la pérdida flotante, el motor estima ese efecto con un sorteo proporcional al margen disponible.</li>
+        <li>La pérdida máxima intradía (calculada en tiempo real sobre el máximo flotante) no está modelada.</li>
+      </ul>
+    </section>
+
+    <section class="prose" id="proyecto">
+      <h2>Sobre el proyecto</h2>
+      <p>Challenge Engine es un motor de simulación de pruebas de fondeo escrito en Python y NumPy. Este sitio lo ejecuta directamente en el navegador con <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> (Python compilado a WebAssembly) dentro de un Web Worker: no hay servidor de cálculo, y los archivos que subes no salen de tu equipo.</p>
+      <ul>
+        <li><strong>Interfaz:</strong> HTML, CSS y JavaScript sin frameworks, diseñada a partir de un wireframe en Figma.</li>
+        <li><strong>Motor:</strong> máquina de estados vectorizada (evaluación → fondeo con ciclos de retiro) y bootstrap por bloques.</li>
+        <li><strong>Datos:</strong> las simulaciones guardadas viven en el almacenamiento local del navegador, exportables a JSON.</li>
+        <li><strong>Hosting:</strong> sitio estático en GitHub Pages.</li>
+      </ul>
+      <p class="muted small">Versión del motor publicada: <span id="version-motor">—</span></p>
+    </section>
+
+    <p class="disclaimer">Estimaciones estadísticas basadas en supuestos; no son recomendación de inversión ni garantía de resultados.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>Challenge Engine · proyecto de portafolio</span>
+      <span>Estimaciones estadísticas, no asesoría financiera.</span>
+    </div>
+  </footer>
+
+  <script>
+  "use strict";
+  // ID del video de YouTube de la demostración; vacío mientras no esté publicado.
+  const VIDEO_YOUTUBE_ID = "";
+  if (VIDEO_YOUTUBE_ID) {
+    document.getElementById("contenedor-video").innerHTML =
+      `<iframe src="https://www.youtube-nocookie.com/embed/${VIDEO_YOUTUBE_ID}" title="Demostración de Challenge Engine" ` +
+      `allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  fetch("py/engine/VERSION").then(r => r.ok ? r.text() : "").then(v => {
+    if (v.trim()) document.getElementById("version-motor").textContent = v.trim();
+  }).catch(() => {});
+  </script>
+</body>
+</html>

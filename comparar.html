@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Challenge Engine — Comparar</title>
+  <meta name="description" content="Compara dos simulaciones guardadas lado a lado.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <ul class="nav__links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="simular.html">Simular</a></li>
+        <li><a href="comparar.html" aria-current="page">Comparar</a></li>
+        <li><a href="historial.html">Historial</a></li>
+        <li><a href="ayuda.html">Ayuda</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page stack">
+    <h2>Comparar corridas</h2>
+    <p class="muted small">Elige dos simulaciones guardadas. En cada métrica se resalta la corrida más favorable.</p>
+
+    <div id="vacio" class="card card--surface hidden">
+      <h3>Necesitas al menos dos simulaciones guardadas</h3>
+      <p class="muted small" style="margin-top:6px">Ejecuta y guarda simulaciones con distintas reglas o sistemas para enfrentarlas aquí.</p>
+      <div class="actions" style="margin-top:14px"><a class="btn" href="simular.html">Ir a Simular</a></div>
+    </div>
+
+    <div id="comparador" class="stack">
+      <div class="grid-2">
+        <div class="field"><label for="sel-a">Corrida A</label><select class="input" id="sel-a"></select></div>
+        <div class="field"><label for="sel-b">Corrida B</label><select class="input" id="sel-b"></select></div>
+      </div>
+      <table class="table">
+        <thead><tr><th style="width:34%">Métrica</th><th class="num">Corrida A</th><th class="num">Corrida B</th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+      <p class="disclaimer">Compara corridas con el mismo número de trayectorias para que las diferencias pequeñas no sean ruido de muestreo.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>Challenge Engine · proyecto de portafolio</span>
+      <span>Estimaciones estadísticas, no asesoría financiera.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script>
+  "use strict";
+  (() => {
+    const lista = CE.listarCorridas();
+    const selA = document.getElementById("sel-a"), selB = document.getElementById("sel-b");
+    if (lista.length < 2) {
+      document.getElementById("vacio").classList.remove("hidden");
+      document.getElementById("comparador").classList.add("hidden");
+      return;
+    }
+    const opciones = lista.map(c => `<option value="${CE.escapar(c.id)}">${CE.escapar(c.nombre)} — ${CE.escapar(CE.fecha(c.fecha))}</option>`).join("");
+    selA.innerHTML = opciones; selB.innerHTML = opciones;
+    const qs = new URLSearchParams(location.search);
+    selA.value = qs.get("a") && CE.obtenerCorrida(qs.get("a")) ? qs.get("a") : lista[0].id;
+    selB.value = qs.get("b") && CE.obtenerCorrida(qs.get("b")) ? qs.get("b") : lista[1].id;
+
+    // [etiqueta, extractor, formato, cuál es mejor: "alto" | "bajo" | null]
+    const METRICAS = [
+      ["Valor esperado por prueba", c => c.resultado.EV_per_challenge_usd, CE.usd, "alto"],
+      ["Resultado típico (mediana)", c => c.resultado.median_X_i_usd, CE.usd, "alto"],
+      ["Retorno por prueba", c => c.resultado.roi_per_challenge_pct / 100, v => CE.pct(v, 0), "alto"],
+      ["Prob. de terminar con ganancia", c => c.resultado.p_X_i_positive, CE.pct, "alto"],
+      ["Prob. fallo evaluación", c => c.resultado.p_fail_evaluacion, CE.pct, "bajo"],
+      ["Prob. fallo fondeo", c => c.resultado.p_fail_fondeo, CE.pct, "bajo"],
+      ["Retiros promedio", c => c.resultado.avg_n_payouts, v => CE.num(v), "alto"],
+      ["Días de fondeo hasta el primer retiro", c => c.resultado.dias_promedio_primer_retiro_fondeo, v => CE.num(v, 0), "bajo"],
+      [`Prob. de ruina (10 pruebas)`, c => c.resultado.business_risk?.["10"]?.p_ruin ?? null, CE.pct, "bajo"],
+      ["Capital de la cuenta", c => c.entrada.reglas.A0, CE.usd, null],
+      ["Costo de la prueba", c => c.entrada.reglas.coste_examen, CE.usd, null],
+      ["Sistema", c => c.entrada.sistema.origen === "archivo" ? (c.entrada.archivo?.nombre || "archivo") : `sintético, acierto ${CE.pct(c.entrada.sistema.pi, 0)}`, v => CE.escapar(v), null],
+      ["Riesgo por trade · R:R", c => `${CE.usd(c.entrada.sistema.riesgo)} · ${CE.num(c.entrada.sistema.rr)}`, v => v, null],
+      ["Trayectorias simuladas", c => c.resultado.n_paths, v => v.toLocaleString("es-CO"), null],
+    ];
+
+    function pintar() {
+      const a = CE.obtenerCorrida(selA.value), b = CE.obtenerCorrida(selB.value);
+      document.getElementById("filas").innerHTML = METRICAS.map(([label, f, fmt, mejor]) => {
+        const va = f(a), vb = f(b);
+        let ca = "", cb = "";
+        if (mejor && va != null && vb != null && va !== vb) {
+          const aGana = mejor === "alto" ? va > vb : va < vb;
+          (aGana ? (ca = "better") : (cb = "better"));
+        }
+        return `<tr><td>${label}</td><td class="num ${ca}">${va == null ? "—" : fmt(va)}</td><td class="num ${cb}">${vb == null ? "—" : fmt(vb)}</td></tr>`;
+      }).join("");
+    }
+    selA.addEventListener("change", pintar);
+    selB.addEventListener("change", pintar);
+    pintar();
+  })();
+  </script>
+</body>
+</html>

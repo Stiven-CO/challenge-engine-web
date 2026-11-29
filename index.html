@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Challenge Engine — Inicio</title>
+  <meta name="description" content="Estima con simulación Monte Carlo si tu sistema de trading supera las reglas de una firma de fondeo antes de pagar la prueba.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <ul class="nav__links">
+        <li><a href="index.html" aria-current="page">Inicio</a></li>
+        <li><a href="simular.html">Simular</a></li>
+        <li><a href="comparar.html">Comparar</a></li>
+        <li><a href="historial.html">Historial</a></li>
+        <li><a href="ayuda.html">Ayuda</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page stack stack--lg">
+    <section class="hero">
+      <h1>Estima si tu sistema supera las reglas de una firma de fondeo</h1>
+      <p class="lead">Simula miles de trayectorias y conoce el valor esperado y el riesgo de fallar antes de pagar una prueba.
+        El motor aplica las reglas reales del challenge — drawdown, límite diario, consistencia y ciclos de retiro — trade a trade.</p>
+      <div class="actions">
+        <a class="btn" href="simular.html">Empezar simulación</a>
+        <a class="btn btn--secondary" href="ayuda.html">Cómo funciona</a>
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>¿Desde dónde partes?</h2>
+      <div class="grid-3">
+        <a class="card card-link" href="simular.html?origen=archivo">
+          <h3>Tengo un registro de trades</h3>
+          <p>Sube tu historial y valida tu sistema con las reglas de una firma.</p>
+        </a>
+        <a class="card card-link" href="simular.html?origen=sintetico">
+          <h3>No tengo registro</h3>
+          <p>Define un sistema sintético con tasa de acierto y relación beneficio/riesgo, y estima su desempeño.</p>
+        </a>
+        <a class="card card-link" href="comparar.html">
+          <h3>Quiero comparar</h3>
+          <p>Enfrenta firmas o sistemas lado a lado a partir de tus simulaciones guardadas.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Cómo funciona</h2>
+      <ol class="how how-list">
+        <li><div class="card card--surface"><span class="num">1</span><h3>Reglas</h3>
+          <p>Capital, meta de ganancia, pérdida máxima, límite diario, consistencia y condiciones de retiro de la firma.</p></div></li>
+        <li><div class="card card--surface"><span class="num">2</span><h3>Sistema</h3>
+          <p>Tu registro de trades real o un sistema sintético: tasa de acierto, R:R y riesgo por trade.</p></div></li>
+        <li><div class="card card--surface"><span class="num">3</span><h3>Simular</h3>
+          <p>El motor recorre miles de challenges con bootstrap por bloques de días, preservando las rachas reales.</p></div></li>
+        <li><div class="card card--surface"><span class="num">4</span><h3>Resultados</h3>
+          <p>Valor esperado por prueba, resultado típico (mediana), probabilidad de fallar por fase y riesgo de ruina.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h3>Por qué no basta con la tasa de acierto</h3>
+        <p class="muted small">Dos sistemas con la misma expectativa pueden tener probabilidades muy distintas de pasar una prueba:
+          el drawdown, el límite diario y la regla de consistencia cortan las trayectorias antes de que la ventaja estadística se manifieste.
+          Challenge Engine mide ese efecto en lugar de suponerlo.</p>
+      </div>
+      <div class="card">
+        <h3>Todo corre en tu navegador</h3>
+        <p class="muted small">El motor de simulación está escrito en Python y se ejecuta localmente con WebAssembly (Pyodide).
+          Tus archivos de trades no se envían a ningún servidor y tus simulaciones se guardan solo en este navegador.</p>
+      </div>
+    </section>
+
+    <p class="disclaimer">Aviso: estimaciones estadísticas basadas en supuestos; no son recomendación de inversión ni garantía de resultados.
+      Verifica siempre las reglas vigentes directamente con la firma de fondeo.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>Challenge Engine · proyecto de portafolio</span>
+      <span>Estimaciones estadísticas, no asesoría financiera.</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Challenge Engine — Simular</title>
+  <meta name="description" content="Configura las reglas de la firma y tu sistema, y simula miles de challenges.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <ul class="nav__links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="simular.html" aria-current="page">Simular</a></li>
+        <li><a href="comparar.html">Comparar</a></li>
+        <li><a href="historial.html">Historial</a></li>
+        <li><a href="ayuda.html">Ayuda</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page stack">
+    <nav aria-label="Pasos de la simulación">
+      <ol class="steps" id="steps">
+        <li><button type="button" data-step="1">1 Reglas</button></li>
+        <li><button type="button" data-step="2">2 Sistema</button></li>
+        <li><button type="button" data-step="3">3 Simular</button></li>
+        <li><button type="button" data-step="4">4 Resultados</button></li>
+      </ol>
+    </nav>
+
+    <!-- ===================================================== PASO 1: REGLAS -->
+    <section class="stack" data-panel="1">
+      <div class="section-title">
+        <h2>Reglas de la firma</h2>
+        <div class="field" style="min-width:320px">
+          <label for="preset">Partir de</label>
+          <select class="input" id="preset">
+            <option value="ejemplo25k">Ejemplo: cuenta 25K con límite diario</option>
+            <option value="vacio">En blanco</option>
+          </select>
+        </div>
+      </div>
+      <p class="muted small">Los valores de ejemplo ilustran una cuenta típica de 25K; no corresponden a ninguna firma en particular.
+        Cópialos de las condiciones vigentes de la firma que quieras evaluar. Montos en USD.</p>
+
+      <form id="form-reglas" class="stack" novalidate>
+        <div class="grid-3">
+          <fieldset class="card form-section">
+            <h3>Cuenta y evaluación</h3>
+            <div class="field"><label for="A0">Capital de la cuenta</label>
+              <input class="input" id="A0" name="A0" type="number" min="1" step="any" required></div>
+            <div class="field"><label for="target_evaluacion">Meta de ganancia</label>
+              <input class="input" id="target_evaluacion" name="target_evaluacion" type="number" min="1" step="any" required></div>
+            <div class="field"><label for="drawdown_evaluacion">Pérdida máxima</label>
+              <input class="input" id="drawdown_evaluacion" name="drawdown_evaluacion" type="number" min="1" step="any" required></div>
+            <div class="field"><label for="coste_examen">Costo de la prueba</label>
+              <input class="input" id="coste_examen" name="coste_examen" type="number" min="0" step="any" required>
+              <span class="hint">Lo que pagas por cada intento. Base del valor esperado.</span></div>
+          </fieldset>
+
+          <fieldset class="card form-section">
+            <h3>Fondeo</h3>
+            <div class="field"><label for="drawdown_fondeo">Pérdida máxima</label>
+              <input class="input" id="drawdown_fondeo" name="drawdown_fondeo" type="number" min="1" step="any" required></div>
+            <div class="field"><label for="pausa_diaria_dll">Límite de pérdida diaria</label>
+              <input class="input" id="pausa_diaria_dll" name="pausa_diaria_dll" type="number" min="0" step="any">
+              <span class="hint">Vacío = sin límite. Al tocarlo se deja de operar ese día.</span></div>
+            <div class="field"><label for="consistencia_pct_fondeo">Consistencia (%)</label>
+              <input class="input" id="consistencia_pct_fondeo" name="consistencia_pct_fondeo" data-pct type="number" min="1" max="100" step="any">
+              <span class="hint">Tope del mejor día sobre la ganancia del ciclo. Vacío = no aplica.</span></div>
+          </fieldset>
+
+          <fieldset class="card form-section">
+            <h3>Ciclo de retiro</h3>
+            <div class="field"><label for="dias_minimos_ciclo">Días rentables mínimos</label>
+              <input class="input" id="dias_minimos_ciclo" name="dias_minimos_ciclo" type="number" min="0" step="1">
+              <span class="hint">Vacío o 0 = sin mínimo.</span></div>
+            <div class="field"><label for="tope_maximo_retiro_fijo">Retiro máximo por ciclo</label>
+              <input class="input" id="tope_maximo_retiro_fijo" name="tope_maximo_retiro_fijo" type="number" min="1" step="any" required></div>
+            <div class="field"><label for="pct_reparticion_ganancias">Porcentaje de retiro para ti (%)</label>
+              <input class="input" id="pct_reparticion_ganancias" name="pct_reparticion_ganancias" data-pct type="number" min="1" max="100" step="any" required>
+              <span class="hint">Reparto de ganancias: lo que recibes del retiro.</span></div>
+            <div class="field"><label for="target_ciclo">Meta del ciclo (calculada)</label>
+              <input class="input" id="target_ciclo" type="text" readonly tabindex="-1">
+              <span class="hint">Ganancia necesaria para cobrar el retiro máximo.</span></div>
+          </fieldset>
+        </div>
+
+        <details class="advanced">
+          <summary>Reglas avanzadas</summary>
+          <div class="grid-3">
+            <div class="form-section">
+              <div class="field"><label for="pausa_diaria_dll_evaluacion">Límite diario en evaluación</label>
+                <input class="input" id="pausa_diaria_dll_evaluacion" name="pausa_diaria_dll_evaluacion" type="number" min="0" step="any">
+                <span class="hint">Vacío = sin límite diario en evaluación.</span></div>
+              <div class="field"><label for="consistencia_pct_evaluacion">Consistencia en evaluación (%)</label>
+                <input class="input" id="consistencia_pct_evaluacion" name="consistencia_pct_evaluacion" data-pct type="number" min="1" max="100" step="any"></div>
+              <label class="checkbox"><input type="checkbox" id="disparo_drawdown_flotante" name="disparo_drawdown_flotante">
+                <span>La firma vigila la pérdida <strong>flotante</strong> (no solo el balance cerrado)</span></label>
+            </div>
+            <div class="form-section">
+              <div class="field"><label for="tipo_drawdown">Tipo de pérdida máxima en fondeo</label>
+                <select class="input" id="tipo_drawdown" name="tipo_drawdown">
+                  <option value="eod_trailing">Dinámica al cierre del día (trailing EOD)</option>
+                  <option value="estatico">Estática (piso fijo)</option>
+                </select></div>
+              <div class="field"><label for="drawdown_congelamiento_en">Congelar el piso al llegar a</label>
+                <input class="input" id="drawdown_congelamiento_en" name="drawdown_congelamiento_en" type="number" step="any">
+                <span class="hint">Balance que congela el piso. Va junto con el campo siguiente.</span></div>
+              <div class="field"><label for="drawdown_congelamiento_valor">Piso congelado en</label>
+                <input class="input" id="drawdown_congelamiento_valor" name="drawdown_congelamiento_valor" type="number" step="any"></div>
+            </div>
+            <div class="form-section">
+              <div class="field"><label for="dias_minimos_ciclo_tipo">Qué días cuentan para el mínimo</label>
+                <select class="input" id="dias_minimos_ciclo_tipo" name="dias_minimos_ciclo_tipo">
+                  <option value="rentables">Solo días rentables</option>
+                  <option value="cualquiera">Cualquier día operado</option>
+                </select></div>
+              <div class="field"><label for="ganancia_minima_dia_rentable">Ganancia mínima de un día rentable</label>
+                <input class="input" id="ganancia_minima_dia_rentable" name="ganancia_minima_dia_rentable" type="number" min="0" step="any"></div>
+              <div class="field"><label for="tope_maximo_retiro_pct_ganancia">Retiro máximo como % de la ganancia</label>
+                <input class="input" id="tope_maximo_retiro_pct_ganancia" name="tope_maximo_retiro_pct_ganancia" data-pct type="number" min="1" max="100" step="any"></div>
+              <div class="field"><label for="colchon_ciclo">Colchón sobre la meta del ciclo</label>
+                <input class="input" id="colchon_ciclo" name="colchon_ciclo" type="number" min="0" step="any"></div>
+            </div>
+          </div>
+        </details>
+
+        <div id="errores-reglas" class="notice notice--error hidden" role="alert"></div>
+        <div class="actions"><button type="submit" class="btn">Siguiente</button></div>
+      </form>
+    </section>
+
+    <!-- ===================================================== PASO 2: SISTEMA -->
+    <section class="stack hidden" data-panel="2">
+      <h2>Tu sistema</h2>
+      <form id="form-sistema" class="stack" novalidate>
+        <div class="grid-2" role="radiogroup" aria-label="Origen de los trades">
+          <label class="choice">
+            <input type="radio" name="origen" value="archivo">
+            <div class="card"><h3>Subir registro de trades</h3>
+              <p>Archivo CSV con tus operaciones: fecha y resultado de cada trade.</p></div>
+          </label>
+          <label class="choice">
+            <input type="radio" name="origen" value="sintetico" checked>
+            <div class="card"><h3>Sistema sintético</h3>
+              <p>Define tasa de acierto y trades por día; el motor genera el historial.</p></div>
+          </label>
+        </div>
+
+        <div id="bloque-archivo" class="card form-section hidden">
+          <div class="field"><label for="archivo">Archivo de trades (.csv)</label>
+            <input class="input" id="archivo" type="file" accept=".csv,text/csv">
+            <span class="hint">Columnas <code>timestamp</code> (fecha ISO, p. ej. 2024-10-03T09:30:00) y <code>exit_reason</code> (1 = ganó, −1 = perdió).
+              <a href="ayuda.html#formato">Ver formato</a> · <a href="assets/ejemplo_trades.csv" download>Descargar ejemplo</a></span></div>
+          <div id="archivo-resumen" class="notice notice--info hidden"></div>
+        </div>
+
+        <div id="bloque-sintetico" class="grid-2">
+          <div class="field"><label for="pi">Tasa de acierto (%)</label>
+            <input class="input" id="pi" name="pi" type="number" min="1" max="99" step="any" value="60"></div>
+          <div class="field"><label for="trades_per_day">Trades por día</label>
+            <input class="input" id="trades_per_day" name="trades_per_day" type="number" min="1" max="50" step="1" value="3"></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field"><label for="riesgo">Riesgo por trade (USD)</label>
+            <input class="input" id="riesgo" name="riesgo" type="number" min="1" step="any" value="150">
+            <span class="hint">Lo que pierde un trade perdedor (1R).</span></div>
+          <div class="field"><label for="rr">Relación beneficio/riesgo (R:R)</label>
+            <input class="input" id="rr" name="rr" type="number" min="0.05" step="any" value="1">
+            <span class="hint">Ganancia de un trade ganador = riesgo × R:R.</span></div>
+          <div class="field"><span class="label">Expectativa por trade</span>
+            <div class="input" id="expectativa" aria-live="polite" style="background:var(--surface)">—</div>
+            <span class="hint" id="expectativa-nota">E = acierto × R:R − (1 − acierto).</span></div>
+        </div>
+
+        <details class="advanced">
+          <summary>Opciones avanzadas del sistema</summary>
+          <div class="grid-3">
+            <div class="field"><label for="riesgo_fondeo">Riesgo por trade en fondeo (USD)</label>
+              <input class="input" id="riesgo_fondeo" name="riesgo_fondeo" type="number" min="1" step="any">
+              <span class="hint">Vacío = igual que en evaluación.</span></div>
+            <div class="field"><label for="rr_fondeo">R:R en fondeo</label>
+              <input class="input" id="rr_fondeo" name="rr_fondeo" type="number" min="0.05" step="any">
+              <span class="hint">Vacío = igual que en evaluación.</span></div>
+            <div class="field"><label for="retiros_objetivo">Retiros a cobrar antes de cerrar la cuenta</label>
+              <input class="input" id="retiros_objetivo" name="retiros_objetivo" type="number" min="1" step="1" value="4">
+              <span class="hint">Al cobrar este número de retiros la prueba termina con éxito. Vacío = sigue operando.</span></div>
+          </div>
+        </details>
+
+        <div id="errores-sistema" class="notice notice--error hidden" role="alert"></div>
+        <div class="actions">
+          <button type="button" class="btn btn--secondary" data-goto="1">Atrás</button>
+          <button type="submit" class="btn">Siguiente</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================== PASO 3: SIMULAR -->
+    <section class="stack hidden" data-panel="3">
+      <h2>Simular</h2>
+      <div class="card card--surface">
+        <h3>Resumen</h3>
+        <ul class="small" id="resumen" style="margin:8px 0 0;padding-left:18px"></ul>
+      </div>
+      <div id="avisos" class="notice notice--warn hidden"></div>
+
+      <form id="form-simular" class="stack" novalidate>
+        <div class="grid-3">
+          <div class="field"><label for="n_paths">Número de trayectorias</label>
+            <select class="input" id="n_paths" name="n_paths">
+              <option value="1000">1.000 — rápido</option>
+              <option value="5000" selected>5.000 — recomendado</option>
+              <option value="20000">20.000 — más preciso, más lento</option>
+            </select></div>
+          <div class="field"><label for="capital_negocio">Capital para comprar pruebas (USD)</label>
+            <input class="input" id="capital_negocio" name="capital_negocio" type="number" min="1" step="any" value="1000">
+            <span class="hint">Para el riesgo de ruina: ¿cuánto puedes gastar en intentos?</span></div>
+          <div class="field"><label for="k_pruebas">Número de pruebas a comprar</label>
+            <input class="input" id="k_pruebas" name="k_pruebas" type="number" min="1" max="200" step="1" value="10"></div>
+        </div>
+        <details class="advanced">
+          <summary>Parámetros avanzados</summary>
+          <div class="grid-3">
+            <div class="field"><label for="horizon_days">Horizonte máximo (días)</label>
+              <input class="input" id="horizon_days" name="horizon_days" type="number" min="20" max="1000" step="1" value="300"></div>
+            <div class="field"><label for="block_len_days">Largo del bloque de bootstrap (días)</label>
+              <input class="input" id="block_len_days" name="block_len_days" type="number" min="1" max="60" step="1" value="5">
+              <span class="hint">Días consecutivos que se toman juntos para preservar rachas.</span></div>
+            <div class="field"><label for="seed">Semilla</label>
+              <input class="input" id="seed" name="seed" type="number" min="0" step="1" value="1">
+              <span class="hint">Misma semilla y datos = mismo resultado.</span></div>
+          </div>
+        </details>
+
+        <div id="estado-motor" class="progress"><span class="spinner"></span><span>Preparando el motor de simulación…</span></div>
+        <div id="errores-simular" class="notice notice--error hidden" role="alert"></div>
+        <div class="actions">
+          <button type="button" class="btn btn--secondary" data-goto="2">Atrás</button>
+          <button type="submit" class="btn" id="btn-simular" disabled>Ejecutar simulación</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================== PASO 4: RESULTADOS -->
+    <section class="stack stack--lg hidden" data-panel="4">
+      <div class="stack">
+        <div class="section-title">
+          <h2>Resultados</h2>
+          <span class="muted small" id="meta-resultado"></span>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="notice notice--info small" id="nota-ev"></div>
+      </div>
+
+      <div class="stack">
+        <h3>Embudo por fase</h3>
+        <p class="muted small">Porcentaje de pruebas que llega al menos hasta cada punto.</p>
+        <div class="funnel" id="embudo"></div>
+      </div>
+
+      <div class="stack">
+        <h3>Riesgo de ruina del capital para pruebas</h3>
+        <p class="muted small">Si compras N pruebas seguidas con el capital indicado: probabilidad de quedarte sin capital en algún momento
+          y resultado acumulado esperado.</p>
+        <table class="table" style="max-width:760px">
+          <thead><tr><th>Pruebas compradas</th><th class="num">Prob. de ruina</th><th class="num">Resultado esperado</th></tr></thead>
+          <tbody id="ruina"></tbody>
+        </table>
+      </div>
+
+      <div class="stack">
+        <div class="grid-3" style="align-items:end">
+          <div class="field"><label for="nombre-corrida">Nombre para guardar</label>
+            <input class="input" id="nombre-corrida" type="text" maxlength="80" placeholder="p. ej. 25K · WR 60% · R:R 1"></div>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-guardar">Guardar</button>
+            <button type="button" class="btn btn--secondary" data-goto="1">Nueva simulación</button>
+            <a class="btn" href="comparar.html">Comparar</a>
+          </div>
+        </div>
+        <div id="estado-guardado" class="notice notice--ok hidden"></div>
+      </div>
+    </section>
+
+    <p class="disclaimer">Estimaciones estadísticas basadas en supuestos; no son recomendación de inversión ni garantía de resultados.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>Challenge Engine · proyecto de portafolio</span>
+      <span>Estimaciones estadísticas, no asesoría financiera.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/simular.js"></script>
+</body>
+</html>
