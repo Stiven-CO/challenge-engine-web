@@ -5,7 +5,7 @@
 
 const Graficas = (() => {
   const NS = "http://www.w3.org/2000/svg";
-  const C = { serie: "#8a5a2b", referencia: "#2b2a27", ruina: "#a33a2f", grilla: "#e6e3dd", eje: "#6f6c65", fondo: "#ffffff" };
+  const C = { serie: "#2f49d1", referencia: "#0f1729", ruina: "#b3261e", grilla: "#e8ebf1", eje: "#566074", fondo: "#ffffff" };
 
   function el(tag, attrs = {}, padre) {
     const n = document.createElementNS(NS, tag);

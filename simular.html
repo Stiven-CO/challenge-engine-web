@@ -7,14 +7,14 @@
   <meta name="description" content="Configura las reglas de la firma y tu sistema, y simula miles de challenges.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
   <header class="nav">
     <div class="nav__inner">
-      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <a class="nav__brand" href="index.html"><span class="nav__logo" aria-hidden="true"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#2f49d1"/><path d="M6 19.5 11 14l4 3 7-8.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 19.5h16" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/></svg></span>Challenge Engine</a>
       <ul class="nav__links">
         <li><a href="index.html">Inicio</a></li>
         <li><a href="simular.html" aria-current="page">Simular</a></li>
@@ -28,18 +28,18 @@
   <main class="page stack">
     <nav aria-label="Pasos de la simulación">
       <ol class="steps" id="steps">
-        <li><button type="button" data-step="1">1 Reglas</button></li>
-        <li><button type="button" data-step="2">2 Sistema</button></li>
-        <li><button type="button" data-step="3">3 Simular</button></li>
-        <li><button type="button" data-step="4">4 Resultados</button></li>
+        <li><button type="button" data-step="1"><span class="steps__num">1</span><span class="steps__txt">Reglas<small>Condiciones de la firma</small></span></button></li>
+        <li><button type="button" data-step="2"><span class="steps__num">2</span><span class="steps__txt">Sistema<small>Tus trades o sintético</small></span></button></li>
+        <li><button type="button" data-step="3"><span class="steps__num">3</span><span class="steps__txt">Simular<small>Trayectorias y capital</small></span></button></li>
+        <li><button type="button" data-step="4"><span class="steps__num">4</span><span class="steps__txt">Resultados<small>Valor esperado y riesgo</small></span></button></li>
       </ol>
     </nav>
 
     <!-- ===================================================== PASO 1: REGLAS -->
     <section class="stack" data-panel="1">
       <div class="section-title">
-        <h2>Reglas de la firma</h2>
-        <div class="field" style="min-width:320px">
+        <div class="page-head"><span class="eyebrow">Paso 1 de 4</span><h2>Reglas de la firma</h2></div>
+        <div class="field field--preset">
           <label for="preset">Partir de</label>
           <select class="input" id="preset">
             <option value="ejemplo25k">Ejemplo: cuenta 25K con límite diario</option>
@@ -140,7 +140,7 @@
 
     <!-- ===================================================== PASO 2: SISTEMA -->
     <section class="stack hidden" data-panel="2">
-      <h2>Tu sistema</h2>
+      <div class="page-head"><span class="eyebrow">Paso 2 de 4</span><h2>Tu sistema</h2></div>
       <form id="form-sistema" class="stack" novalidate>
         <div class="grid-2" role="radiogroup" aria-label="Origen de los trades">
           <label class="choice">
@@ -178,7 +178,7 @@
             <input class="input" id="rr" name="rr" type="number" min="0.05" step="any" value="1">
             <span class="hint">Ganancia de un trade ganador = riesgo × R:R.</span></div>
           <div class="field"><span class="label">Expectativa por trade</span>
-            <div class="input" id="expectativa" aria-live="polite" style="background:var(--surface)">—</div>
+            <div class="input" id="expectativa" aria-live="polite">—</div>
             <span class="hint" id="expectativa-nota">E = acierto × R:R − (1 − acierto).</span></div>
         </div>
 
@@ -207,10 +207,10 @@
 
     <!-- ===================================================== PASO 3: SIMULAR -->
     <section class="stack hidden" data-panel="3">
-      <h2>Simular</h2>
+      <div class="page-head"><span class="eyebrow">Paso 3 de 4</span><h2>Simular</h2></div>
       <div class="card card--surface">
         <h3>Resumen</h3>
-        <ul class="small" id="resumen" style="margin:8px 0 0;padding-left:18px"></ul>
+        <ul class="resumen" id="resumen"></ul>
       </div>
       <div id="avisos" class="notice notice--warn hidden"></div>
 
@@ -226,7 +226,7 @@
             <input class="input" id="capital_negocio" name="capital_negocio" type="number" min="1" step="any" value="1000">
             <span class="hint">Para el riesgo de ruina: ¿cuánto puedes gastar en intentos?</span></div>
           <div class="field"><span class="label">Pruebas que puedes pagar</span>
-            <div class="input" id="pruebas-capital" aria-live="polite" style="background:var(--surface)">—</div>
+            <div class="input" id="pruebas-capital" aria-live="polite">—</div>
             <span class="hint">Capital ÷ costo de la prueba, sin contar ningún retiro cobrado.</span></div>
         </div>
         <details class="advanced">
@@ -255,44 +255,52 @@
     <!-- ===================================================== PASO 4: RESULTADOS -->
     <section class="stack stack--lg hidden" data-panel="4">
       <div class="stack">
-        <div class="section-title">
-          <h2>Resultados</h2>
-          <span class="muted small" id="meta-resultado"></span>
+        <div class="result-head">
+          <div class="page-head"><span class="eyebrow">Paso 4 de 4</span><h2>Resultados</h2></div>
+          <span class="meta" id="meta-resultado"></span>
         </div>
         <div class="kpis" id="kpis"></div>
         <div class="notice notice--info small" id="nota-ev"></div>
       </div>
 
-      <div class="stack">
-        <h3>Embudo por fase</h3>
-        <p class="muted small">Porcentaje de pruebas que llega al menos hasta cada punto.</p>
-        <div class="funnel" id="embudo"></div>
-      </div>
+      <div class="results-grid">
+        <div class="panel">
+          <div class="panel__head">
+            <h3>Embudo por fase</h3>
+            <p class="muted small">Porcentaje de pruebas que llega al menos hasta cada punto.</p>
+          </div>
+          <div class="funnel" id="embudo"></div>
+        </div>
 
-      <div class="stack">
-        <h3>Riesgo de ruina del capital para pruebas</h3>
-        <p class="muted small">Si compras N pruebas seguidas con el capital indicado: probabilidad de que, antes de alguna compra,
-          el capital ya no alcance para pagar la siguiente prueba, y resultado acumulado esperado. Los retiros cobrados se reinvierten en nuevas pruebas.</p>
-        <table class="table" style="max-width:760px">
-          <thead><tr><th>Pruebas compradas</th><th class="num">Prob. de ruina</th><th class="num">Resultado esperado</th></tr></thead>
-          <tbody id="ruina"></tbody>
-        </table>
-        <div class="stack" style="gap:10px;max-width:960px">
-          <div>
-            <h4>Cómo podría evolucionar tu capital para pruebas</h4>
-            <p class="muted small" id="crecimiento-nota">8 trayectorias posibles comprando una prueba tras otra y reinvirtiendo los retiros.</p>
+        <div class="panel">
+          <div class="panel__head">
+            <h3>Riesgo de ruina del capital para pruebas</h3>
+            <p class="muted small">Si compras N pruebas seguidas con el capital indicado: probabilidad de que, antes de alguna compra,
+              el capital ya no alcance para pagar la siguiente prueba, y resultado acumulado esperado. Los retiros cobrados se reinvierten en nuevas pruebas.</p>
           </div>
-          <div class="leyenda">
-            <span><i class="leyenda__linea" style="background:#8a5a2b"></i>Trayectoria posible</span>
-            <span><i class="leyenda__linea leyenda__linea--punteada" style="color:#2b2a27"></i>Resultado esperado</span>
-            <span><i class="leyenda__linea leyenda__linea--guiones" style="color:#a33a2f"></i>Ruina: no alcanza para la siguiente prueba</span>
-          </div>
-          <div id="graf-crecimiento"></div>
+          <table class="table">
+            <thead><tr><th>Pruebas compradas</th><th class="num">Prob. de ruina</th><th class="num">Resultado esperado</th></tr></thead>
+            <tbody id="ruina"></tbody>
+          </table>
         </div>
       </div>
 
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Cómo podría evolucionar tu capital para pruebas</h3>
+          <p class="muted small" id="crecimiento-nota">8 trayectorias posibles comprando una prueba tras otra y reinvirtiendo los retiros.</p>
+        </div>
+        <div class="leyenda">
+          <span><i class="leyenda__linea" style="background:#2f49d1"></i>Trayectoria posible</span>
+          <span><i class="leyenda__linea leyenda__linea--punteada" style="color:#0f1729"></i>Resultado esperado</span>
+          <span><i class="leyenda__linea leyenda__linea--guiones" style="color:#b3261e"></i>Ruina: no alcanza para la siguiente prueba</span>
+        </div>
+        <div id="graf-crecimiento"></div>
+      </div>
+
       <div class="stack detalle">
-        <div>
+        <div class="page-head">
+          <span class="eyebrow">Detalle</span>
           <h3>Detalle de la simulación</h3>
           <p class="muted small">Métricas complementarias: explican de dónde salen los resultados de arriba.</p>
         </div>
@@ -327,8 +335,8 @@
         </div>
       </div>
 
-      <div class="stack">
-        <div class="grid-3" style="align-items:end">
+      <div class="stack save-bar">
+        <div class="save-bar__row">
           <div class="field"><label for="nombre-corrida">Nombre para guardar</label>
             <input class="input" id="nombre-corrida" type="text" maxlength="80" placeholder="p. ej. 25K · WR 60% · R:R 1"></div>
           <div class="actions">

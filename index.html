@@ -7,14 +7,14 @@
   <meta name="description" content="Estima con simulación Monte Carlo si tu sistema de trading supera las reglas de una firma de fondeo antes de pagar la prueba.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
   <header class="nav">
     <div class="nav__inner">
-      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <a class="nav__brand" href="index.html"><span class="nav__logo" aria-hidden="true"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#2f49d1"/><path d="M6 19.5 11 14l4 3 7-8.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 19.5h16" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/></svg></span>Challenge Engine</a>
       <ul class="nav__links">
         <li><a href="index.html" aria-current="page">Inicio</a></li>
         <li><a href="simular.html">Simular</a></li>
@@ -25,60 +25,98 @@
     </div>
   </header>
 
-  <main class="page stack stack--lg">
+  <div class="hero-band">
     <section class="hero">
-      <h1>Estima si tu sistema supera las reglas de una firma de fondeo</h1>
-      <p class="lead">Simula miles de trayectorias y conoce el valor esperado y el riesgo de fallar antes de pagar una prueba.
-        El motor aplica las reglas reales del challenge — drawdown, límite diario, consistencia y ciclos de retiro — trade a trade.</p>
-      <div class="actions">
-        <a class="btn" href="simular.html">Empezar simulación</a>
-        <a class="btn btn--secondary" href="ayuda.html">Cómo funciona</a>
+      <div class="hero__copy">
+        <span class="eyebrow">Simulador Monte Carlo · pruebas de fondeo</span>
+        <h1>Estima si tu sistema supera las reglas de una firma de fondeo</h1>
+        <p class="lead">Simula miles de trayectorias y conoce el valor esperado y el riesgo de fallar antes de pagar una prueba.
+          El motor aplica las reglas reales del challenge — drawdown, límite diario, consistencia y ciclos de retiro — trade a trade.</p>
+        <div class="actions">
+          <a class="btn btn--lg" href="simular.html">Empezar simulación</a>
+          <a class="btn btn--lg btn--on-ink" href="ayuda.html">Cómo funciona</a>
+        </div>
+        <div class="hero__facts">
+          <span><b>Python + NumPy</b>en tu navegador</span>
+          <span><b>Bootstrap por bloques</b>preserva las rachas</span>
+          <span><b>Reglas trade a trade</b>evaluación y fondeo</span>
+        </div>
       </div>
+      <figure class="hero-art">
+        <div class="hero-art__bar"><span>ilustración</span><span class="hero-art__key"><span><b class="k-path"></b>posibles</span><span><b class="k-exp"></b>esperado</span><span><b class="k-ruin"></b>ruina</span></span></div>
+        <svg viewBox="0 120 560 205" aria-hidden="true" focusable="false">
+              
+              <line x1="24" x2="536" y1="150" y2="150" class="hero-art__grid"/><line x1="24" x2="536" y1="200" y2="200" class="hero-art__grid"/><line x1="24" x2="536" y1="250" y2="250" class="hero-art__grid"/><line x1="24" x2="536" y1="300" y2="300" class="hero-art__ruin"/>
+              <path d="M24 250L37 238L50 231L62 240L75 230L88 239L101 249L114 256L126 246L139 252L152 261L165 272L178 263L190 273L203 283L216 294L229 286L242 294L254 286L267 279L280 288L293 299L306 292L318 282L331 275L344 282L357 274L370 285L382 278L395 270L408 262L421 253L434 260L446 269L459 279L472 288L485 278L498 286L510 293L523 285L536 277" class="hero-art__path"/><path d="M24 250L37 261L50 250L62 242L75 235L88 243L101 250L114 240L126 229L139 240L152 251L165 259L178 251L190 245L203 253L216 262L229 269L242 277L254 265L267 256L280 245L293 256L306 245L318 233L331 223L344 216L357 206L370 196L382 206L395 200L408 188L421 178L434 184L446 196L459 207L472 216L485 205L498 214L510 205L523 215L536 205" class="hero-art__path"/><path d="M24 250L37 258L50 267L62 259L75 271L88 282L101 289L114 296L126 287L139 298L152 291L165 284L178 293L190 284L203 292L216 299L229 289L242 279L254 272L267 280L280 269L293 281L306 291L318 297L331 307" class="hero-art__dead"/><path d="M24 250L37 261L50 255L62 248L75 242L88 254L101 247L114 237L126 228L139 236L152 247L165 239L178 231L190 243L203 232L216 225L229 215L242 209L254 199L267 190L280 196L293 189L306 182L318 176L331 164L344 175L357 164L370 175L382 184L395 176L408 167L421 156L434 166L446 177L459 189L472 180L485 192L498 186L510 175L523 185L536 196" class="hero-art__path"/><path d="M24 250L37 243L50 249L62 260L75 270L88 262L101 271L114 279L126 287L139 280L152 273L165 284L178 274L190 280L203 269L216 262L229 256L242 267L254 260L267 270L280 263L293 269L306 279L318 286L331 276L344 285L357 274L370 285L382 278L395 268L408 259L421 251L434 261L446 269L459 275L472 283L485 293L498 300L510 309" class="hero-art__dead"/><path d="M24 250L37 259L50 269L62 281L75 288L88 295L101 283L114 289L126 282L139 293L152 301" class="hero-art__dead"/><path d="M24 250L37 244L50 234L62 227L75 219L88 213L101 203L114 192L126 201L139 210L152 221L165 233L178 243L190 250L203 240L216 248L229 240L242 233L254 227L267 219L280 209L293 202L306 191L318 198L331 206L344 194L357 200L370 207L382 216L395 209L408 219L421 208L434 216L446 208L459 197L472 207L485 196L498 207L510 219L523 226L536 234" class="hero-art__path"/><path d="M24 250L37 257L50 267L62 276L75 287L88 279L101 273L114 262L126 273L139 284L152 275L165 267L178 256L190 248L203 240L216 251L229 243L242 253L254 262L267 253L280 243L293 236L306 229L318 219L331 229L344 221L357 214L370 208L382 200L395 190L408 181L421 170L434 162L446 155L459 148L472 157L485 168L498 157L510 164L523 174L536 183" class="hero-art__path"/><path d="M24 250L37 258L50 264L62 256L75 268L88 277L101 268L114 275L126 285L139 273L152 267L165 276L178 286L190 292L203 304" class="hero-art__dead"/><path d="M24 250L37 260L50 253L62 262L75 256L88 266L101 274L114 285L126 276L139 268L152 260L165 250L178 261L190 253L203 262L216 254L229 246L242 236L254 227L267 217L280 229L293 218L306 228L318 218L331 210L344 199L357 192L370 199L382 192L395 200L408 211L421 200L434 210L446 217L459 211L472 219L485 210L498 221L510 227L523 217L536 223" class="hero-art__path"/><path d="M24 250L37 242L50 252L62 259L75 271L88 281L101 270L114 261L126 270L139 258L152 249L165 255L178 248L190 256L203 266L216 257L229 251L242 240L254 232L267 223L280 216L293 222L306 232L318 242L331 253L344 243L357 237L370 231L382 222L395 214L408 204L421 197L434 207L446 219L459 211L472 203L485 194L498 183L510 191L523 179L536 191" class="hero-art__path"/><path d="M24 250L37 238L50 249L62 239L75 246L88 237L101 248L114 257L126 249L139 259L152 250L165 256L178 266L190 254L203 266L216 255L229 245L242 237L254 229L267 221L280 215L293 206L306 217L318 209L331 199L344 192L357 186L370 176L382 164L395 173L408 165L421 173L434 165L446 158L459 150L472 160L485 149L498 142L510 152L523 162L536 168" class="hero-art__path"/><path d="M24 250L37 243L50 235L62 229L75 220L88 227L101 217L114 205L126 216L139 226L152 218L165 210L178 202L190 211L203 222L216 231L229 223L242 233L254 244L267 234L280 225L293 215L306 206L318 198L331 189L344 180L357 173L370 183L382 194L395 204L408 213L421 221L434 215L446 208L459 199L472 206L485 200L498 212L510 222L523 233L536 223" class="hero-art__path"/><path d="M24 250L37 242L50 233L62 223L75 232L88 240L101 246L114 236L126 243L139 236L152 228L165 237L178 226L190 215L203 224L216 217L229 223L242 213L254 204L267 210L280 217L293 224L306 233L318 224L331 214L344 203L357 214L370 221L382 212L395 205L408 198L421 188L434 196L446 189L459 183L472 193L485 204L498 194L510 201L523 193L536 203" class="hero-art__path"/>
+              <path d="M24 250L536 178" class="hero-art__exp"/>
+              <circle cx="331" cy="300" r="4" class="hero-art__dot"/><circle cx="510" cy="300" r="4" class="hero-art__dot"/><circle cx="152" cy="300" r="4" class="hero-art__dot"/><circle cx="203" cy="300" r="4" class="hero-art__dot"/>
+            </svg>
+      </figure>
     </section>
+  </div>
 
+  <main class="page stack stack--lg page--after-hero">
     <section class="stack">
-      <h2>¿Desde dónde partes?</h2>
+      <div class="section-head">
+        <span class="eyebrow">Empieza</span>
+        <h2>¿Desde dónde partes?</h2>
+      </div>
       <div class="grid-3">
         <a class="card card-link" href="simular.html?origen=archivo">
+          <span class="card-link__icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11 2.5V6.5h4"/><path d="M7.5 10.5h5M7.5 13.5h5"/></svg></span>
           <h3>Tengo un registro de trades</h3>
           <p>Sube tu historial y valida tu sistema con las reglas de una firma.</p>
+          <span class="card-link__cta">Subir archivo →</span>
         </a>
         <a class="card card-link" href="simular.html?origen=sintetico">
+          <span class="card-link__icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5h14"/><path d="M4 13l4-4 3 2.5L16.5 5"/><circle cx="16.5" cy="5" r="1.2"/></svg></span>
           <h3>No tengo registro</h3>
           <p>Define un sistema sintético con tasa de acierto y relación beneficio/riesgo, y estima su desempeño.</p>
+          <span class="card-link__cta">Definir sistema →</span>
         </a>
         <a class="card card-link" href="comparar.html">
+          <span class="card-link__icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5V9M8 16.5V4M12 16.5v-6M16 16.5V7"/></svg></span>
           <h3>Quiero comparar</h3>
           <p>Enfrenta firmas o sistemas lado a lado a partir de tus simulaciones guardadas.</p>
+          <span class="card-link__cta">Ir a comparar →</span>
         </a>
       </div>
     </section>
 
     <section class="stack">
-      <h2>Cómo funciona</h2>
+      <div class="section-head">
+        <span class="eyebrow">Proceso</span>
+        <h2>Cómo funciona</h2>
+      </div>
       <ol class="how how-list">
-        <li><div class="card card--surface"><span class="num">1</span><h3>Reglas</h3>
+        <li><div class="card"><span class="num">01</span><h3>Reglas</h3>
           <p>Capital, meta de ganancia, pérdida máxima, límite diario, consistencia y condiciones de retiro de la firma.</p></div></li>
-        <li><div class="card card--surface"><span class="num">2</span><h3>Sistema</h3>
+        <li><div class="card"><span class="num">02</span><h3>Sistema</h3>
           <p>Tu registro de trades real o un sistema sintético: tasa de acierto, R:R y riesgo por trade.</p></div></li>
-        <li><div class="card card--surface"><span class="num">3</span><h3>Simular</h3>
+        <li><div class="card"><span class="num">03</span><h3>Simular</h3>
           <p>El motor recorre miles de challenges con bootstrap por bloques de días, preservando las rachas reales.</p></div></li>
-        <li><div class="card card--surface"><span class="num">4</span><h3>Resultados</h3>
+        <li><div class="card"><span class="num">04</span><h3>Resultados</h3>
           <p>Valor esperado por prueba, resultado típico (mediana), probabilidad de fallar por fase y riesgo de ruina.</p></div></li>
       </ol>
     </section>
 
     <section class="grid-2">
-      <div class="card">
-        <h3>Por qué no basta con la tasa de acierto</h3>
-        <p class="muted small">Dos sistemas con la misma expectativa pueden tener probabilidades muy distintas de pasar una prueba:
-          el drawdown, el límite diario y la regla de consistencia cortan las trayectorias antes de que la ventaja estadística se manifieste.
-          Challenge Engine mide ese efecto en lugar de suponerlo.</p>
+      <div class="card feature">
+        <span class="feature__icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14.5 7 9l3 2.5 3-3.5"/><path d="M2.5 17.5h15"/><path d="M13 8l4.5 4.5M17.5 8 13 12.5"/></svg></span>
+        <div>
+          <h3>Por qué no basta con la tasa de acierto</h3>
+          <p class="muted small">Dos sistemas con la misma expectativa pueden tener probabilidades muy distintas de pasar una prueba:
+            el drawdown, el límite diario y la regla de consistencia cortan las trayectorias antes de que la ventaja estadística se manifieste.
+            Challenge Engine mide ese efecto en lugar de suponerlo.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Todo corre en tu navegador</h3>
-        <p class="muted small">El motor de simulación está escrito en Python y se ejecuta localmente con WebAssembly (Pyodide).
-          Tus archivos de trades no se envían a ningún servidor y tus simulaciones se guardan solo en este navegador.</p>
+      <div class="card feature">
+        <span class="feature__icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="13" height="10" rx="1.5"/><path d="M7 17.5h6M10 14v3.5"/><path d="M7.5 8l-1.5 1.5L7.5 11M12.5 8l1.5 1.5-1.5 1.5"/></svg></span>
+        <div>
+          <h3>Todo corre en tu navegador</h3>
+          <p class="muted small">El motor de simulación está escrito en Python y se ejecuta localmente con WebAssembly (Pyodide).
+            Tus archivos de trades no se envían a ningún servidor y tus simulaciones se guardan solo en este navegador.</p>
+        </div>
       </div>
     </section>
 

@@ -7,14 +7,14 @@
   <meta name="description" content="Simulaciones guardadas en este navegador.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Sora:wght@500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
   <header class="nav">
     <div class="nav__inner">
-      <a class="nav__brand" href="index.html">Challenge Engine</a>
+      <a class="nav__brand" href="index.html"><span class="nav__logo" aria-hidden="true"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#2f49d1"/><path d="M6 19.5 11 14l4 3 7-8.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 19.5h16" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/></svg></span>Challenge Engine</a>
       <ul class="nav__links">
         <li><a href="index.html">Inicio</a></li>
         <li><a href="simular.html">Simular</a></li>
@@ -27,7 +27,7 @@
 
   <main class="page stack">
     <div class="section-title">
-      <h2>Historial de simulaciones</h2>
+      <div class="page-head"><span class="eyebrow">Historial</span><h2>Historial de simulaciones</h2></div>
       <div class="actions">
         <button type="button" class="btn btn--secondary" id="btn-exportar">Exportar JSON</button>
         <label class="btn btn--secondary" for="importar">Importar JSON</label>
@@ -37,10 +37,10 @@
     <p class="muted small">Las simulaciones se guardan solo en este navegador. Exporta el archivo JSON para respaldarlas o llevarlas a otro equipo.</p>
     <div id="estado" class="notice hidden" role="status"></div>
 
-    <div id="vacio" class="card card--surface hidden">
+    <div id="vacio" class="card empty hidden">
       <h3>Aún no hay simulaciones guardadas</h3>
-      <p class="muted small" style="margin-top:6px">Ejecuta una simulación y pulsa «Guardar» en la pantalla de resultados.</p>
-      <div class="actions" style="margin-top:14px"><a class="btn" href="simular.html">Ir a Simular</a></div>
+      <p class="muted small">Ejecuta una simulación y pulsa «Guardar» en la pantalla de resultados.</p>
+      <div class="actions"><a class="btn" href="simular.html">Ir a Simular</a></div>
     </div>
 
     <table class="table" id="tabla">
