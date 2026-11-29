@@ -69,7 +69,7 @@
           <tr><td>Límite diario</td><td>Pérdida máxima en un solo día. Al tocarlo se deja de operar ese día, pero la cuenta sigue viva.</td><td>Límite 600 → tras perder 600 se para hasta mañana.</td></tr>
           <tr><td>Consistencia</td><td>El mejor día no puede superar un porcentaje de la ganancia total. Obliga a repartir la ganancia en varios días.</td><td>50 %: con 2.000 de ganancia, ningún día puede pasar de 1.000.</td></tr>
           <tr><td>Valor esperado por prueba</td><td>Promedio de (retiros cobrados − costo de la prueba) sobre todas las pruebas simuladas.</td><td>+120 USD = en promedio cada prueba deja 120.</td></tr>
-          <tr><td>Riesgo de ruina</td><td>Probabilidad de quedarte sin capital para comprar pruebas antes de que la ventaja se manifieste.</td><td>30 % con 10 pruebas y 500 USD.</td></tr>
+          <tr><td>Riesgo de ruina</td><td>Probabilidad de que, comprando pruebas seguidas, tu capital deje de alcanzar para pagar la siguiente antes de que la ventaja se manifieste.</td><td>Con 1.000 USD y pruebas de 300 pagas 3; si ninguna cobra retiros, la 4.ª ya no se puede comprar.</td></tr>
         </tbody>
       </table>
     </section>
@@ -91,7 +91,7 @@
       <ul>
         <li><strong>Valor esperado vs. resultado típico.</strong> Es habitual que el valor esperado sea positivo mientras la mediana es negativa: la mayoría de las pruebas pierden su costo y unas pocas encadenan varios retiros. Ese perfil solo es rentable si puedes sostener muchos intentos.</li>
         <li><strong>Embudo.</strong> Muestra qué porcentaje de pruebas llega al menos a cada punto: pasar la evaluación, cobrar el primer retiro, el segundo, etc. Una caída fuerte entre dos pasos indica qué regla está frenando tu sistema.</li>
-        <li><strong>Riesgo de ruina.</strong> Remuestrea los resultados para estimar la probabilidad de agotar tu capital comprando N pruebas seguidas. Un valor esperado positivo con riesgo de ruina alto significa que necesitas más capital, menos riesgo por trade o un sistema más estable.</li>
+        <li><strong>Riesgo de ruina.</strong> Remuestrea los resultados para estimar la probabilidad de que, comprando N pruebas seguidas y reinvirtiendo los retiros, tu capital deje de alcanzar para pagar la siguiente. La fila resaltada usa las pruebas que tu capital paga sin ningún retiro. Un valor esperado positivo con riesgo de ruina alto significa que necesitas más capital, menos riesgo por trade o un sistema más estable.</li>
         <li><strong>Pruebas sin resolver.</strong> Si una parte de las pruebas no termina dentro del horizonte, sube el horizonte en los parámetros avanzados; de lo contrario los resultados subestiman los retiros.</li>
       </ul>
     </section>

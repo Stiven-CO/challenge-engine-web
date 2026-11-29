@@ -821,15 +821,25 @@ def simulate(config: dict, trades: list[dict] = None, *, pi: float = None, trade
     return _metricas_simulate(motor.est, reglas.coste_examen, n_real_days, block_len_days, seed, perdida_real_por_ciclo)
 
 
-def business_risk(X_i_sample, K_list, capital_negocio, n_boot=20_000, seed=7):
-    """Reutiliza sin modificar la logica de challenge_sim.py::business_risk (PRD 4.4)."""
+def business_risk(X_i_sample, K_list, capital_negocio, *, coste_examen, n_boot=20_000, seed=7):
+    """
+    Riesgo de ruina del negocio (PRD 4.4) al comprar K challenges seguidos, financiados por
+    `capital_negocio` y re-muestreando con reemplazo los resultados `X_i` (retiros - coste).
+
+    Ruina = en algun momento del plan, antes de comprar uno de los K challenges, el capital
+    disponible ya no alcanza para pagar `coste_examen`. El capital antes de la compra k es
+    `capital_negocio + X_1 + ... + X_(k-1)`; el resultado del ultimo challenge del plan no se
+    usa para pagar uno siguiente, asi que no entra en el chequeo.
+    """
     g = np.random.default_rng(seed)
     out = {}
     for K in K_list:
         draws = g.choice(X_i_sample, size=(n_boot, K), replace=True)
         cum = np.cumsum(draws, axis=1)
-        min_cum = cum.min(axis=1)
-        ruin = (capital_negocio + min_cum <= 0).mean()
+        capital_antes_de_comprar = capital_negocio + np.concatenate(
+            [np.zeros((n_boot, 1)), cum[:, :-1]], axis=1
+        )
+        ruin = (capital_antes_de_comprar.min(axis=1) < coste_examen - _EPS).mean()
         out[K] = {"p_ruin": float(ruin), "E_final_pnl": float(cum[:, -1].mean())}
     return out
 
@@ -1134,7 +1144,8 @@ if __name__ == "__main__":
     for pi in (0.55, 0.62):
         res = simulate(config, pi=pi, trades_per_day=3, seed=1000 + int(pi * 100), n_paths=50_000)
         sample = res.pop("_X_i_sample")
-        res["business_risk"] = business_risk(sample, [1, 3, 5, 10, 20, 40], capital_negocio=750.0)
+        res["business_risk"] = business_risk(sample, [1, 3, 5, 10, 20, 40], capital_negocio=750.0,
+                                             coste_examen=config["coste_examen"])
         resultados[f"pi_{pi}"] = res
 
     print(json.dumps(resultados, indent=2))

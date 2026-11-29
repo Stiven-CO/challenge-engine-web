@@ -149,6 +149,20 @@ details.advanced[open] summary { margin-bottom: 16px; }
 .pos { color: var(--good); }
 .neg { color: var(--bad); }
 
+/* ---------- detalle de la simulación (métricas complementarias) ---------- */
+.detalle { border-top: 1px solid var(--border); padding-top: 32px; }
+.detalle .grid-2 { align-items: start; }
+.detalle__card { padding: 18px 20px; }
+.detalle__card h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.detalle__card h4 + p { margin: 4px 0 0; }
+.datos { margin: 12px 0 0; display: grid; grid-template-columns: 1fr auto; font-size: 13px; }
+.datos dt, .datos dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--surface-strong); }
+.datos dt { color: var(--muted); padding-right: 16px; }
+.datos dd { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+.datos dt:nth-last-of-type(1), .datos dd:last-of-type { border-bottom: none; }
+.datos .grupo { grid-column: 1 / -1; color: var(--text); font-weight: 600; padding: 10px 0 2px; border-bottom: none; }
+.datos .vacio { grid-column: 1 / -1; color: var(--muted); border-bottom: none; }
+
 /* ---------- embudo ---------- */
 .funnel { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
 .funnel__row { display: grid; grid-template-columns: 170px 1fr 64px; align-items: center; gap: 12px; font-size: 13px; }

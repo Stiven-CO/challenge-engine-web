@@ -14,6 +14,7 @@ from engine.derivation import combinar
 from engine.challenge_engine_sim import simulate, business_risk
 
 K_RUINA = [1, 3, 5, 10, 20, 40]
+MAX_K_RUINA = 200   # tope de la fila "tu capital" (igual que MAX_PRUEBAS_RUINA en simular.js)
 
 def _limpiar(x):
     """Convierte a tipos JSON validos: numpy -> python, NaN/inf -> None, claves -> str."""
@@ -44,8 +45,10 @@ def ejecutar(payload_json):
     except ValueError as e:
         return json.dumps({"ok": False, "error": str(e)})
     muestra = r.pop("_X_i_sample")
-    ks = sorted(set(K_RUINA + [int(prm["k_pruebas"])]))
-    r["business_risk"] = business_risk(muestra, ks, capital_negocio=float(prm["capital_negocio"]))
+    n_capital = prm.get("n_pruebas")   # pruebas que paga el capital; None si la prueba no tiene costo
+    ks = sorted(set(K_RUINA + ([min(int(n_capital), MAX_K_RUINA)] if n_capital else [])))
+    r["business_risk"] = business_risk(muestra, ks, capital_negocio=float(prm["capital_negocio"]),
+                                       coste_examen=float(config["coste_examen"]))
     r["percentiles_X_i_usd"] = {q: float(np.percentile(muestra, q)) for q in (5, 25, 50, 75, 95)}
     return json.dumps(_limpiar({"ok": True, "avisos": avisos, "config": config, "resultado": r}))
 `;

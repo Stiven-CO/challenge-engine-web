@@ -225,8 +225,9 @@
           <div class="field"><label for="capital_negocio">Capital para comprar pruebas (USD)</label>
             <input class="input" id="capital_negocio" name="capital_negocio" type="number" min="1" step="any" value="1000">
             <span class="hint">Para el riesgo de ruina: ¿cuánto puedes gastar en intentos?</span></div>
-          <div class="field"><label for="k_pruebas">Número de pruebas a comprar</label>
-            <input class="input" id="k_pruebas" name="k_pruebas" type="number" min="1" max="200" step="1" value="10"></div>
+          <div class="field"><span class="label">Pruebas que puedes pagar</span>
+            <div class="input" id="pruebas-capital" aria-live="polite" style="background:var(--surface)">—</div>
+            <span class="hint">Capital ÷ costo de la prueba, sin contar ningún retiro cobrado.</span></div>
         </div>
         <details class="advanced">
           <summary>Parámetros avanzados</summary>
@@ -270,12 +271,46 @@
 
       <div class="stack">
         <h3>Riesgo de ruina del capital para pruebas</h3>
-        <p class="muted small">Si compras N pruebas seguidas con el capital indicado: probabilidad de quedarte sin capital en algún momento
-          y resultado acumulado esperado.</p>
+        <p class="muted small">Si compras N pruebas seguidas con el capital indicado: probabilidad de que, antes de alguna compra,
+          el capital ya no alcance para pagar la siguiente prueba, y resultado acumulado esperado. Los retiros cobrados se reinvierten en nuevas pruebas.</p>
         <table class="table" style="max-width:760px">
           <thead><tr><th>Pruebas compradas</th><th class="num">Prob. de ruina</th><th class="num">Resultado esperado</th></tr></thead>
           <tbody id="ruina"></tbody>
         </table>
+      </div>
+
+      <div class="stack detalle">
+        <div>
+          <h3>Detalle de la simulación</h3>
+          <p class="muted small">Métricas complementarias: explican de dónde salen los resultados de arriba.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card detalle__card">
+            <h4>Rango de resultados por prueba</h4>
+            <p class="muted small">Retiros cobrados menos el costo de la prueba, ordenados de peor a mejor.</p>
+            <dl class="datos" id="det-rango"></dl>
+          </div>
+          <div class="card detalle__card">
+            <h4>Cómo termina cada prueba</h4>
+            <p class="muted small">Cada prueba simulada termina de una sola forma.</p>
+            <dl class="datos" id="det-final"></dl>
+          </div>
+          <div class="card detalle__card">
+            <h4>Dónde se pierde la cuenta fondeada</h4>
+            <p class="muted small">Entre las pruebas que perdieron la cuenta en fondeo, en qué ciclo de retiro ocurrió.</p>
+            <dl class="datos" id="det-ciclos"></dl>
+          </div>
+          <div class="card detalle__card">
+            <h4>Impacto de las reglas</h4>
+            <p class="muted small">Con qué frecuencia las reglas opcionales cambiaron lo que hizo el sistema.</p>
+            <dl class="datos" id="det-reglas"></dl>
+          </div>
+          <div class="card detalle__card">
+            <h4>Calidad de la simulación</h4>
+            <p class="muted small">Con qué datos y cuánta muestra se calcularon los resultados.</p>
+            <dl class="datos" id="det-calidad"></dl>
+          </div>
+        </div>
       </div>
 
       <div class="stack">

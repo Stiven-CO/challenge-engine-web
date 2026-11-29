@@ -82,13 +82,23 @@
       ["Prob. fallo fondeo", c => c.resultado.p_fail_fondeo, CE.pct, "bajo"],
       ["Retiros promedio", c => c.resultado.avg_n_payouts, v => CE.num(v), "alto"],
       ["Días de fondeo hasta el primer retiro", c => c.resultado.dias_promedio_primer_retiro_fondeo, v => CE.num(v, 0), "bajo"],
-      [`Prob. de ruina (10 pruebas)`, c => c.resultado.business_risk?.["10"]?.p_ruin ?? null, CE.pct, "bajo"],
+      ["Prob. de ruina con su capital", c => c.resultado.business_risk?.[String(pruebasDeRuina(c))]?.p_ruin ?? null, CE.pct, "bajo"],
+      ["Capital para pruebas · pruebas que paga", c => `${CE.usd(c.entrada.params.capital_negocio)} · ${pruebasDeRuina(c) ?? "—"}`, v => v, null],
       ["Capital de la cuenta", c => c.entrada.reglas.A0, CE.usd, null],
       ["Costo de la prueba", c => c.entrada.reglas.coste_examen, CE.usd, null],
       ["Sistema", c => c.entrada.sistema.origen === "archivo" ? (c.entrada.archivo?.nombre || "archivo") : `sintético, acierto ${CE.pct(c.entrada.sistema.pi, 0)}`, v => CE.escapar(v), null],
       ["Riesgo por trade · R:R", c => `${CE.usd(c.entrada.sistema.riesgo)} · ${CE.num(c.entrada.sistema.rr)}`, v => v, null],
       ["Trayectorias simuladas", c => c.resultado.n_paths, v => v.toLocaleString("es-CO"), null],
+      ["Versión del motor", c => c.motor || null, v => CE.escapar(v), null],
     ];
+
+    // fila de ruina de cada corrida: las pruebas que paga su capital (tope 200, igual que en Simular);
+    // las corridas guardadas antes de este criterio usaban un número de pruebas elegido a mano
+    function pruebasDeRuina(c) {
+      const p = c.entrada.params;
+      if (p.n_pruebas != null) return Math.min(p.n_pruebas, 200);
+      return p.k_pruebas ?? null;
+    }
 
     function pintar() {
       const a = CE.obtenerCorrida(selA.value), b = CE.obtenerCorrida(selB.value);

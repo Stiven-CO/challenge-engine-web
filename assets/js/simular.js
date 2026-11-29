@@ -61,7 +61,7 @@
       b.classList.toggle("done", n < paso);
       b.disabled = n > estado.maxPaso;
     });
-    if (paso === 3) pintarResumen();
+    if (paso === 3) { pintarResumen(); actualizarPruebasCapital(); }
     window.scrollTo({ top: 0 });
   }
   function habilitarHasta(paso) {
@@ -309,18 +309,34 @@
     $("#resumen").innerHTML = items.map(i => `<li>${CE.escapar(i)}</li>`).join("");
   }
 
+  // pruebas que el capital paga sin ningún retiro; null si la prueba no tiene costo (no hay límite)
+  const MAX_PRUEBAS_RUINA = 200;   // tope de la tabla de ruina: más filas solo encarecen el cálculo
+  function pruebasConCapital(capital, coste) {
+    if (!capital || capital <= 0) return 0;
+    return coste > 0 ? Math.floor(capital / coste + 1e-9) : null;
+  }
+  function actualizarPruebasCapital() {
+    const caja = $("#pruebas-capital");
+    if (!estado.reglas) { caja.textContent = "—"; return; }
+    const n = pruebasConCapital(leerNumero("capital_negocio"), estado.reglas.coste_examen);
+    if (n === null) caja.textContent = "Sin límite (la prueba no tiene costo)";
+    else if (n === 0) caja.innerHTML = '<span class="neg">No alcanza para una prueba</span>';
+    else caja.textContent = `${n.toLocaleString("es-CO")} prueba${n > 1 ? "s" : ""} a ${CE.usd(estado.reglas.coste_examen)}`;
+  }
+  $("#capital_negocio").addEventListener("input", actualizarPruebasCapital);
+
   function paramsDesdeFormulario() {
     const errores = [];
     const p = {
       n_paths: Number($("#n_paths").value),
       capital_negocio: leerNumero("capital_negocio"),
-      k_pruebas: leerNumero("k_pruebas"),
       horizon_days: leerNumero("horizon_days"),
       block_len_days: leerNumero("block_len_days"),
       seed: leerNumero("seed"),
     };
+    p.n_pruebas = pruebasConCapital(p.capital_negocio, estado.reglas.coste_examen);
     if (!p.capital_negocio || p.capital_negocio <= 0) errores.push("Capital para comprar pruebas: debe ser mayor que 0.");
-    if (!Number.isInteger(p.k_pruebas) || p.k_pruebas < 1 || p.k_pruebas > 200) errores.push("Número de pruebas: entero entre 1 y 200.");
+    else if (p.n_pruebas === 0) errores.push(`Capital para comprar pruebas: ${CE.usd(p.capital_negocio)} no alcanza para pagar una prueba de ${CE.usd(estado.reglas.coste_examen)}.`);
     if (!Number.isInteger(p.horizon_days) || p.horizon_days < 20 || p.horizon_days > 1000) errores.push("Horizonte: entero entre 20 y 1000 días.");
     if (!Number.isInteger(p.block_len_days) || p.block_len_days < 1 || p.block_len_days > 60) errores.push("Largo del bloque: entero entre 1 y 60 días.");
     if (!Number.isInteger(p.seed) || p.seed < 0) errores.push("Semilla: entero mayor o igual a 0.");
@@ -448,14 +464,102 @@
       `<div class="funnel__row"><span>${label}</span><div class="funnel__track"><div class="funnel__fill" style="width:${(p * 100).toFixed(2)}%"></div></div>` +
       `<span class="funnel__pct">${CE.pct(p)}</span></div>`).join("");
 
+    // fila resaltada: las pruebas que paga el capital (corridas guardadas antes usaban un número elegido a mano)
     const ruina = r.business_risk || {};
-    $("#ruina").innerHTML = Object.keys(ruina).map(Number).sort((a, b) => a - b).map(k => {
+    const kCapital = params.n_pruebas != null ? Math.min(params.n_pruebas, MAX_PRUEBAS_RUINA) : null;
+    const kMarcada = kCapital ?? params.k_pruebas ?? null;
+    const etiqueta = kCapital != null ? " (tu capital)" : " (tu plan)";
+    let filasRuina = Object.keys(ruina).map(Number).sort((a, b) => a - b).map(k => {
       const fila = ruina[k];
-      const marcada = k === params.k_pruebas ? ' style="background:var(--accent-soft);font-weight:600"' : "";
-      return `<tr${marcada}><td>${k}${k === params.k_pruebas ? " (tu plan)" : ""}</td><td class="num">${CE.pct(fila.p_ruin)}</td>` +
+      const marcada = k === kMarcada ? ' style="background:var(--accent-soft);font-weight:600"' : "";
+      return `<tr${marcada}><td>${k}${k === kMarcada ? etiqueta : ""}</td><td class="num">${CE.pct(fila.p_ruin)}</td>` +
              `<td class="num ${signo(fila.E_final_pnl)}">${CE.usd(fila.E_final_pnl)}</td></tr>`;
     }).join("");
+    if (params.n_pruebas > MAX_PRUEBAS_RUINA) {
+      filasRuina += `<tr><td colspan="3" class="muted small">Tu capital paga ${params.n_pruebas.toLocaleString("es-CO")} pruebas; la tabla llega hasta ${MAX_PRUEBAS_RUINA}.</td></tr>`;
+    }
+    $("#ruina").innerHTML = filasRuina;
+    pintarDetalle(r, params, estado.reglas || {}, retiros);
     $("#estado-guardado").classList.add("hidden");
+  }
+
+  // ---------------------------------------------------------------- detalle: métricas complementarias
+  // filas: [etiqueta, valor] | { grupo } | { vacio }. Un valor null o undefined se muestra como "—".
+  function listaDatos(filas) {
+    return filas.map(f => {
+      if (f.grupo) return `<dt class="grupo">${f.grupo}</dt>`;
+      if (f.vacio) return `<dt class="vacio">${f.vacio}</dt>`;
+      const [label, valor] = f;
+      return `<dt>${label}</dt><dd>${valor == null ? "—" : valor}</dd>`;
+    }).join("");
+  }
+  const pctO = v => (v == null ? null : CE.pct(v));
+  const numO = (v, d = 1) => (v == null ? null : CE.num(v, d));
+
+  function pintarDetalle(r, params, reglas, retiros) {
+    const q = r.percentiles_X_i_usd;
+    const usdC = v => (v == null ? null : `<span class="${signo(v)}">${CE.usd(v)}</span>`);
+    $("#det-rango").innerHTML = q ? listaDatos([
+      ["Peor 5 % (percentil 5)", usdC(q[5])],
+      ["Percentil 25", usdC(q[25])],
+      ["Mediana (percentil 50)", usdC(q[50])],
+      ["Percentil 75", usdC(q[75])],
+      ["Mejor 5 % (percentil 95)", usdC(q[95])],
+      ["Promedio (valor esperado)", usdC(r.EV_per_challenge_usd)],
+    ]) : listaDatos([{ vacio: "Esta corrida se guardó sin percentiles. Vuelve a simular para verlos." }]);
+
+    $("#det-final").innerHTML = listaDatos([
+      ["Pierde la cuenta en evaluación", pctO(r.p_fail_evaluacion)],
+      ["Pierde la cuenta en fondeo", pctO(r.p_fail_fondeo)],
+      [`Cobra los ${retiros ?? "—"} retiros objetivo y cierra`, pctO(r.p_cierre_deliberado)],
+      ["Sigue abierta al terminar el horizonte", pctO(r.p_aun_activo_al_horizonte)],
+    ]);
+
+    const hist = r.ciclo_al_fallar_hist;
+    const ks = Object.keys(hist || {}).map(Number).sort((a, b) => a - b);
+    $("#det-ciclos").innerHTML = hist == null
+      ? listaDatos([{ vacio: "Esta corrida se guardó sin este dato. Vuelve a simular para verlo." }])
+      : ks.length
+      ? listaDatos(ks.map(k => [`Ciclo ${k}` + (k === 1 ? " (antes del primer retiro)" : ` (tras ${k - 1} retiro${k > 2 ? "s" : ""})`),
+          `${CE.pct(hist[k])} <span class="muted">· ${CE.pct(hist[k] * (r.p_fail_fondeo || 0))} del total</span>`]))
+      : listaDatos([{ vacio: "Ninguna prueba perdió la cuenta en fondeo." }]);
+
+    const filasReglas = [];
+    const conConsistencia = reglas.consistencia_pct_evaluacion != null || reglas.consistencia_pct_fondeo != null;
+    if (conConsistencia) {
+      filasReglas.push({ grupo: "Consistencia" },
+        ["Pruebas con algún trade omitido", pctO(r.p_algun_trade_omitido_consistencia)],
+        ["Trades omitidos promedio · evaluación", numO(r.avg_trades_omitidos_consistencia_evaluacion)],
+        ["Trades omitidos promedio · fondeo", numO(r.avg_trades_omitidos_consistencia_fondeo)],
+        ["Pruebas con algún retiro diferido", pctO(r.p_algun_payout_diferido_consistencia)],
+        ["Retiros diferidos promedio", numO(r.avg_payouts_diferidos_consistencia, 2)]);
+    }
+    if (reglas.disparo_drawdown_flotante) {
+      filasReglas.push({ grupo: "Disparo por pérdida flotante" },
+        ["Pruebas con algún trade recortado por el drawdown", pctO(r.p_algun_trade_margen_flotante)],
+        ["Trades recortados promedio", numO(r.avg_decisiones_margen_flotante, 2)]);
+      if (reglas.pausa_diaria_dll != null || reglas.pausa_diaria_dll_evaluacion != null) {
+        filasReglas.push(
+          ["Pruebas con algún trade recortado por el límite diario", pctO(r.p_algun_trade_limite_diario)],
+          ["Trades recortados por el límite diario, promedio", numO(r.avg_decisiones_limite_diario, 2)]);
+      }
+    }
+    if (!filasReglas.length) {
+      filasReglas.push({ vacio: "No aplica: estas reglas no usan consistencia ni disparo por pérdida flotante." });
+    }
+    $("#det-reglas").innerHTML = listaDatos(filasReglas);
+
+    // error de muestreo de una probabilidad: 1,96·√(p(1−p)/N), máximo en p = 0,5
+    const margen = r.n_paths ? 1.96 * Math.sqrt(0.25 / r.n_paths) : null;
+    $("#det-calidad").innerHTML = listaDatos([
+      ["Pruebas simuladas", r.n_paths?.toLocaleString("es-CO")],
+      ["Margen de error máximo de las probabilidades", margen == null ? null : `± ${CE.num(margen * 100, 1)} puntos`],
+      [estado.sistemaExtra?.origen === "archivo" ? "Días de tu historial que se remuestrean" : "Días sintéticos generados para remuestrear",
+       r.n_real_days?.toLocaleString("es-CO")],
+      ["Largo de cada bloque remuestreado", params.block_len_days != null ? `${params.block_len_days} días` : null],
+      ["Horizonte de cada prueba", params.horizon_days != null ? `${params.horizon_days} días` : null],
+      ["Semilla", r.seed],
+    ]);
   }
 
   // ---------------------------------------------------------------- guardar en el historial (este navegador)
