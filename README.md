@@ -39,7 +39,8 @@ scripts/sync_engine.py       sincroniza el motor desde su repositorio de origen
 ## Ejecutar en local
 
 ```bash
-python -m http.server 8000
+cd challenge-engine-web
+python -m http.server 8000 --bind 127.0.0.1
 # abrir http://localhost:8000
 ```
 
