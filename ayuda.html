@@ -45,7 +45,11 @@
         <section class="prose" id="video">
           <h2>Video de demostración</h2>
           <p class="muted">Recorrido por el sitio y explicación de cómo se construyó: diseño en Figma, estructura HTML/CSS y ejecución del motor Python en el navegador.</p>
-          <div class="video" id="contenedor-video">El video se publicará aquí.</div>
+          <div class="video" id="contenedor-video">
+            <iframe src="https://drive.google.com/file/d/15VdbNFzF0eWwOacBtTno6NcNdZy2kp9z/preview" title="Demostración de Challenge Engine"
+              allow="autoplay; fullscreen" allowfullscreen></iframe>
+          </div>
+          <p class="small muted">¿No carga el reproductor? <a href="https://drive.google.com/file/d/15VdbNFzF0eWwOacBtTno6NcNdZy2kp9z/view" target="_blank" rel="noopener">Ver el video en Google Drive</a>.</p>
         </section>
 
         <section class="prose" id="challenge">
@@ -150,13 +154,6 @@
 
   <script>
   "use strict";
-  // ID del video de YouTube de la demostración; vacío mientras no esté publicado.
-  const VIDEO_YOUTUBE_ID = "";
-  if (VIDEO_YOUTUBE_ID) {
-    document.getElementById("contenedor-video").innerHTML =
-      `<iframe src="https://www.youtube-nocookie.com/embed/${VIDEO_YOUTUBE_ID}" title="Demostración de Challenge Engine" ` +
-      `allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  }
   fetch("py/engine/VERSION").then(r => r.ok ? r.text() : "").then(v => {
     if (v.trim()) document.getElementById("version-motor").textContent = v.trim();
   }).catch(() => {});
