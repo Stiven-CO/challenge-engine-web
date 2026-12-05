@@ -3,7 +3,7 @@
 Simulador de pruebas de fondeo (prop firm challenges) que estima, con Monte Carlo, cuánto dinero deja en promedio
 y en el caso típico cada prueba que compras, dadas las reglas de la firma y tu sistema de trading.
 
-**Sitio:** _(enlace de GitHub Pages)_
+**Sitio:** https://stiven-co.github.io/challenge-engine-web/
 
 ## Qué hace
 
