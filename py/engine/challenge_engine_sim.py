@@ -902,6 +902,8 @@ def _consecutive_days_walking_(config: dict, trades_flat, day_start_idx, counts_
     retiros_netos_acumulados = [0.0] * S
     dias_hasta_recupero_tarifas = [None] * S
     tarifas_al_recuperar = [None] * S
+    dia_primer_retiro = [None] * S        # dia de la secuencia (1..D) en que se cobra el primer retiro
+    challenge_primer_retiro = [None] * S  # posicion en la cadena (1, 2, 3...) del challenge que lo cobra
     challenge_pendiente_de_compra = np.ones(S, dtype=bool)
 
     for d in range(D):
@@ -913,6 +915,9 @@ def _consecutive_days_walking_(config: dict, trades_flat, day_start_idx, counts_
 
         for k in np.flatnonzero(motor.retiro_hoy):
             retiros_netos_acumulados[k] += float(motor.retiro_neto_hoy[k])
+            if dia_primer_retiro[k] is None:
+                dia_primer_retiro[k] = d + 1
+                challenge_primer_retiro[k] = len(detalle_challenges[k]) + 1  # el challenge en curso
             if dias_hasta_recupero_tarifas[k] is None and retiros_netos_acumulados[k] + _EPS >= tarifas_pagadas[k]:
                 dias_hasta_recupero_tarifas[k] = d + 1
                 tarifas_al_recuperar[k] = tarifas_pagadas[k]
@@ -955,6 +960,8 @@ def _consecutive_days_walking_(config: dict, trades_flat, day_start_idx, counts_
             "recupero_tarifas": dias_hasta_recupero_tarifas[k] is not None,
             "dias_hasta_recupero_tarifas": dias_hasta_recupero_tarifas[k],
             "tarifas_pagadas_al_recuperar_usd": tarifas_al_recuperar[k],
+            "dia_primer_retiro": dia_primer_retiro[k],
+            "challenge_primer_retiro": challenge_primer_retiro[k],
             "detalle_challenges": detalle_challenges[k]})
     return resultados
 
@@ -1079,16 +1086,11 @@ def simulate_calendar_sequences(config: dict, trades: list[dict], capital_negoci
     else:
         ev_cubierto = None
 
-    dias_primer_retiro = []
-    numero_primer_retiro = []
-    for sec in secuencias:
-        acumulado = 0
-        for posicion, c in enumerate(sec["detalle_challenges"], start=1):
-            acumulado += c["dias_evaluacion"] + c["dias_fondeo"]
-            if c["tuvo_payout"]:
-                dias_primer_retiro.append(acumulado)
-                numero_primer_retiro.append(posicion)
-                break
+    # dia de la secuencia en que se cobra el primer retiro (no el dia en que se resuelve ese challenge),
+    # incluido un retiro cobrado en el ultimo challenge aun sin resolver
+    con_retiro = [s for s in secuencias if s["dia_primer_retiro"] is not None]
+    dias_primer_retiro = [s["dia_primer_retiro"] for s in con_retiro]
+    numero_primer_retiro = [s["challenge_primer_retiro"] for s in con_retiro]
 
     secuencias_con_recupero = [s for s in secuencias if s["recupero_tarifas"]]
     dias_hasta_recupero = [s["dias_hasta_recupero_tarifas"] for s in secuencias_con_recupero]
