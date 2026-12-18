@@ -439,3 +439,9 @@ pre.sample { background: var(--ink); color: var(--ink-text); border: 1px solid v
 .table th { white-space: nowrap; }
 #tabla td:nth-child(2), #tabla td:last-child { white-space: nowrap; }
 #tabla td:last-child .btn { padding-inline: 8px; }
+
+/* ---------- secuencias de calendario ---------- */
+.secuencias__controles { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.secuencias__controles .field { min-width: 240px; }
+#meta-secuencias { font-family: var(--font-mono); font-size: 12px; }
+#graf-secuencias { max-width: 1040px; }

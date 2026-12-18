@@ -298,6 +298,62 @@
         <div id="graf-crecimiento"></div>
       </div>
 
+      <div class="stack detalle" id="secuencias">
+        <div class="page-head">
+          <span class="eyebrow">Calendario</span>
+          <h3>Secuencias de calendario</h3>
+          <p class="muted small">Otra forma de ver el mismo negocio, sin azar: tu historial se parte en tramos iguales de calendario
+            y se recorre en todos los órdenes posibles de esos tramos, comprando una prueba tras otra de principio a fin.
+            El orden real (sin reordenar) es el único que no es hipotético. Responde cuánto tarda en llegar cada cosa en días de calendario.</p>
+        </div>
+        <div class="secuencias__controles">
+          <div class="field"><label for="n_divisiones">Tramos del calendario</label>
+            <select class="input" id="n_divisiones">
+              <option value="2">2 tramos — 2 órdenes</option>
+              <option value="3">3 tramos — 6 órdenes</option>
+              <option value="4" selected>4 tramos — 24 órdenes</option>
+              <option value="5">5 tramos — 120 órdenes</option>
+            </select></div>
+          <button type="button" class="btn" id="btn-secuencias">Calcular secuencias</button>
+        </div>
+        <div id="estado-secuencias" class="progress hidden"></div>
+        <div id="errores-secuencias" class="notice notice--error hidden" role="alert"></div>
+
+        <div id="resultado-secuencias" class="stack hidden">
+          <span class="meta muted small" id="meta-secuencias"></span>
+          <div class="kpis" id="kpis-secuencias"></div>
+          <div class="panel">
+            <div class="panel__head">
+              <h4>Capital para pruebas en cada orden del calendario</h4>
+              <p class="muted small">Cada línea es un orden de los tramos; el capital cambia con cada prueba terminada (retiros cobrados − costo).</p>
+            </div>
+            <div class="leyenda">
+              <span><i class="leyenda__linea" style="background:#2f49d1"></i>Orden real</span>
+              <span><i class="leyenda__linea" style="background:#aab3c5"></i>Orden reordenado</span>
+              <span><i class="leyenda__linea leyenda__linea--guiones" style="color:#b3261e"></i>Capital agotado</span>
+            </div>
+            <div id="graf-secuencias"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card detalle__card">
+              <h4>Primer retiro y recuperación de tarifas</h4>
+              <p class="muted small">Días de calendario desde la primera compra.</p>
+              <dl class="datos" id="sec-retiro"></dl>
+            </div>
+            <div class="card detalle__card">
+              <h4>Cuánto dura cada fase</h4>
+              <p class="muted small">Promedio en días de calendario sobre todas las pruebas terminadas.</p>
+              <dl class="datos" id="sec-fases"></dl>
+            </div>
+            <div class="card detalle__card">
+              <h4>Cómo terminan las pruebas</h4>
+              <p class="muted small">Sobre todas las pruebas terminadas en todos los órdenes.</p>
+              <dl class="datos" id="sec-final"></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="stack detalle">
         <div class="page-head">
           <span class="eyebrow">Detalle</span>

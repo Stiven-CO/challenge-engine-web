@@ -176,5 +176,45 @@ const Graficas = (() => {
     });
   }
 
-  return { crecimiento, distribucion, ciclos };
+  // ------------------------------------------------------------ secuencias de calendario
+  // secuencias: [{ orden, es_orden_real, path }] con path = capital tras cada prueba terminada (x = pruebas).
+  // Cada orden termina en un número distinto de pruebas: el eje x llega a la más larga.
+  function secuencias(cont, lista) {
+    if (!lista?.length) return aviso(cont, "No hay secuencias para dibujar.");
+    const k = Math.max(...lista.map(s => s.path.length)) - 1;
+    if (k < 1) return aviso(cont, "Ningún orden alcanzó a terminar una prueba.");
+    const yt = ticks(Math.min(0, ...lista.flatMap(s => s.path)), Math.max(...lista.flatMap(s => s.path)));
+    const W = 860, H = 320, m = { l: 78, r: 20, t: 14, b: 40 };
+    const escX = j => m.l + (j / k) * (W - m.l - m.r);
+    const escY = v => H - m.b - ((v - yt[0]) / (yt[yt.length - 1] - yt[0])) * (H - m.t - m.b);
+    const { svg, aViewBox, mostrar, ocultar } = lienzo(cont, W, H, `Capital para pruebas en ${lista.length} órdenes del calendario`);
+
+    ejeY(svg, yt, escY, m.l, W - m.r, usdEje);
+    ticks(0, k, 8).filter(j => j <= k).forEach(j => {
+      el("text", { x: escX(j), y: H - m.b + 18, "text-anchor": "middle", class: "grafica__eje" }, svg).textContent = j;
+    });
+    el("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle", class: "grafica__eje" }, svg).textContent = "Pruebas terminadas";
+    el("line", { x1: m.l, x2: W - m.r, y1: escY(0), y2: escY(0), stroke: C.ruina, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+
+    const linea = p => p.map((v, j) => `${j ? "L" : "M"}${escX(j).toFixed(1)},${escY(v).toFixed(1)}`).join("");
+    const real = lista.find(s => s.es_orden_real);
+    lista.filter(s => !s.es_orden_real).forEach(s =>
+      el("path", { d: linea(s.path), fill: "none", stroke: "#aab3c5", "stroke-width": 1.25, "stroke-opacity": 0.7, "stroke-linejoin": "round" }, svg));
+    if (real) el("path", { d: linea(real.path), fill: "none", stroke: C.serie, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+
+    const guia = el("line", { y1: m.t, y2: H - m.b, stroke: C.eje, "stroke-width": 1, visibility: "hidden" }, svg);
+    const zona = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+    zona.addEventListener("mousemove", e => {
+      const j = Math.max(0, Math.min(k, Math.round(((aViewBox(e).x - m.l) / (W - m.l - m.r)) * k)));
+      guia.setAttribute("x1", escX(j)); guia.setAttribute("x2", escX(j)); guia.setAttribute("visibility", "visible");
+      const valores = lista.filter(s => s.path.length > j).map(s => s.path[j]);
+      mostrar(e, `<strong>Tras ${j} prueba${j === 1 ? "" : "s"}</strong>` +
+        (real && real.path.length > j ? `<div>Orden real: ${CE.usd(real.path[j])}</div>` : "") +
+        (valores.length ? `<div>Todos los órdenes: ${CE.usd(Math.min(...valores))} a ${CE.usd(Math.max(...valores))}</div>` : "") +
+        `<div>Órdenes que llegan aquí: ${valores.length} de ${lista.length}</div>`);
+    });
+    zona.addEventListener("mouseleave", () => { guia.setAttribute("visibility", "hidden"); ocultar(); });
+  }
+
+  return { crecimiento, distribucion, ciclos, secuencias };
 })();

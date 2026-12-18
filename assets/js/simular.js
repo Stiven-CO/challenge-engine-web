@@ -367,8 +367,8 @@
   };
   motor.onerror = ev => estadoMotor(`Error del motor: ${CE.escapar(ev.message || "desconocido")}.`, false);
 
-  function simularEnMotor(payload) {
-    return new Promise(resolve => { pendiente = resolve; motor.postMessage({ tipo: "simular", payload }); });
+  function simularEnMotor(payload, tipo = "simular") {
+    return new Promise(resolve => { pendiente = resolve; motor.postMessage({ tipo, payload }); });
   }
 
   $("#form-simular").addEventListener("submit", async e => {
@@ -481,7 +481,107 @@
     $("#ruina").innerHTML = filasRuina;
     pintarDetalle(r, params, estado.reglas || {}, retiros);
     pintarGraficas(r, params, estado.reglas || {});
+    limpiarSecuencias();
     $("#estado-guardado").classList.add("hidden");
+  }
+
+  // ---------------------------------------------------------------- secuencias de calendario (a pedido)
+  function limpiarSecuencias() {
+    $("#resultado-secuencias").classList.add("hidden");
+    $("#estado-secuencias").classList.add("hidden");
+    mostrarErrores("errores-secuencias", []);
+  }
+
+  $("#btn-secuencias").addEventListener("click", async () => {
+    const x = estado.sistemaExtra, params = estado.params;
+    const errores = [];
+    if (!x || !params) errores.push("Ejecuta primero la simulación.");
+    else if (x.origen === "archivo" && !estado.trades) errores.push("Vuelve a subir el archivo de trades en el paso 2 para calcular las secuencias.");
+    if (!motorListo) errores.push("El motor todavía se está cargando.");
+    mostrarErrores("errores-secuencias", errores);
+    if (errores.length || pendiente) return;
+
+    const nDiv = Number($("#n_divisiones").value);
+    const payload = {
+      reglas: estado.reglas, sistema: estado.sistema,
+      trades: x.origen === "archivo" ? estado.trades : null,
+      params: { capital_negocio: params.capital_negocio, seed: params.seed, horizon_days: params.horizon_days,
+                n_divisiones: nDiv, pi: x.pi ?? null, trades_per_day: x.trades_per_day ?? null },
+    };
+    const btn = $("#btn-secuencias"), caja = $("#estado-secuencias");
+    btn.disabled = true;
+    caja.classList.remove("hidden");
+    const t0 = performance.now();
+    const texto = () => `<span class="spinner"></span><span>Recorriendo los órdenes del calendario… ${((performance.now() - t0) / 1000).toFixed(0)} s</span>`;
+    caja.innerHTML = texto();
+    const reloj = setInterval(() => { caja.innerHTML = texto(); }, 500);
+    const resp = await simularEnMotor(payload, "secuencias");
+    clearInterval(reloj);
+    btn.disabled = false;
+    if (!resp.ok) {
+      caja.classList.add("hidden");
+      mostrarErrores("errores-secuencias", [traducir(resp.error)]);
+      return;
+    }
+    caja.innerHTML = `<span>Secuencias calculadas en ${CE.num((performance.now() - t0) / 1000, 1)} s.</span>`;
+    pintarSecuencias(resp.secuencias, x);
+  });
+
+  function pintarSecuencias(d, x) {
+    const m = d.metricas, lista = d.secuencias, n = lista.length;
+    const real = lista.find(s => s.es_orden_real) || {};
+    const dias = v => (v == null ? null : `${CE.num(v, 1)} días`);
+    const diasK = v => (v == null ? "—" : `${CE.num(v, 0)} días`);
+    const historial = x.origen === "archivo" ? "tu historial" : "historial sintético";
+    $("#meta-secuencias").textContent =
+      `${n} órdenes · ${d.n_divisiones} tramos de ${historial} (${d.n_dias.toLocaleString("es-CO")} días) · semilla ${d.seed}`;
+
+    $("#kpis-secuencias").innerHTML = [
+      kpi("Días hasta el 1er retiro", diasK(m.dias_promedio_hasta_primer_retiro),
+          "Promedio entre los órdenes que cobran, contando desde la primera compra"),
+      kpi("Prueba del 1er retiro", m.numero_challenge_promedio_primer_retiro == null ? "—" : `Nº ${CE.num(m.numero_challenge_promedio_primer_retiro, 1)}`,
+          "Cuántas pruebas compras, en promedio, hasta la que cobra el primer retiro"),
+      kpi("Recuperas las tarifas en orden real", real.dias_hasta_recupero_tarifas == null ? "No las recupera" : diasK(real.dias_hasta_recupero_tarifas),
+          "Retiros netos acumulados ≥ tarifas pagadas, en el orden en que pasó"),
+      kpi("Órdenes que recuperan las tarifas", CE.pct(m.fraccion_reordenamientos_recupera_tarifas),
+          `De ${n} reordenamientos del mismo calendario; no es una probabilidad`),
+    ].join("");
+
+    Graficas.secuencias($("#graf-secuencias"), lista);
+
+    $("#sec-retiro").innerHTML = listaDatos([
+      { grupo: "Primer retiro" },
+      ["Días hasta el 1er retiro (promedio)", dias(m.dias_promedio_hasta_primer_retiro)],
+      ["Días hasta el 1er retiro en orden real", real.dia_primer_retiro == null ? "No cobra" : dias(real.dia_primer_retiro)],
+      ["Nº de prueba del 1er retiro (promedio)", numO(m.numero_challenge_promedio_primer_retiro)],
+      ["Órdenes sin ningún retiro", pctO(m.p_secuencias_sin_retiro)],
+      { grupo: "Recuperación de tarifas" },
+      ["Órdenes que recuperan las tarifas", pctO(m.fraccion_reordenamientos_recupera_tarifas)],
+      ["Días hasta recuperarlas (promedio)", dias(m.dias_promedio_hasta_recupero_tarifas)],
+      ["Días hasta recuperarlas (mediana)", dias(m.dias_medianos_hasta_recupero_tarifas)],
+      ["Tarifas pagadas al recuperarlas (promedio)", m.tarifas_promedio_pagadas_al_recupero_usd == null ? null : CE.usd(m.tarifas_promedio_pagadas_al_recupero_usd)],
+    ]);
+
+    $("#sec-fases").innerHTML = listaDatos([
+      { grupo: "Evaluación" },
+      ["Si la pasa", dias(m.dias_promedio_evaluacion_si_pasa)],
+      ["Si la pierde", dias(m.dias_promedio_evaluacion_si_falla)],
+      { grupo: "Fondeo" },
+      ["Si pierde la cuenta", dias(m.dias_promedio_fondeo_si_falla)],
+      [x.retiros_objetivo ? `Si cobra los ${x.retiros_objetivo} retiros y cierra` : "Si cierra la cuenta", dias(m.dias_promedio_fondeo_si_cierra)],
+    ]);
+
+    const evC = m.EV_per_challenge_usd;
+    $("#sec-final").innerHTML = listaDatos([
+      ["Pruebas terminadas (todos los órdenes)", m.n_challenges_total?.toLocaleString("es-CO")],
+      ["Pierde la cuenta en evaluación", pctO(m.p_fail_evaluacion)],
+      ["Pierde la cuenta en fondeo", pctO(m.p_fail_fondeo)],
+      [x.retiros_objetivo ? `Cobra los ${x.retiros_objetivo} retiros objetivo y cierra` : "Cierra la cuenta", pctO(m.p_cierre_deliberado)],
+      ["Retiros promedio por prueba", numO(m.avg_n_payouts, 2)],
+      ["Valor esperado por prueba", evC == null ? null : `<span class="${signo(evC)}">${CE.usd(evC)}</span>`],
+      ["Órdenes con una prueba sin terminar al final", `${m.n_secuencias_aun_activo} de ${n}`],
+    ]);
+    $("#resultado-secuencias").classList.remove("hidden");
   }
 
   // ---------------------------------------------------------------- gráficas
