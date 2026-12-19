@@ -36,7 +36,7 @@ Mecanicas modeladas (todas confirmadas en el PRD, seccion 8.1):
   - disparo_drawdown_flotante (opcional, confirmado para Lucid: el riesgo de la firma vigila el
     equity flotante en tiempo real, no solo el balance cerrado -- cubre dos mecanicas con el mismo
     campo): (1) drawdown de la cuenta -- un trade ganador cuyo margen disponible ya era menor que
-    lo que arriesgaba se resortea (sigue ganando con probabilidad margen/(margen+ganancia), o se
+    lo que arriesgaba se resortea (con la probabilidad de no haber tocado ese margen, dado que gano), o se
     resuelve como si hubiera perdido exactamente el margen) en vez de acreditarse completo; (2)
     pausa_diaria_dll / _evaluacion -- un trade perdedor cuya perdida completa pasaria el limite
     diario se capa al margen diario restante (sin sorteo: ya es un trade perdedor en el
@@ -107,8 +107,14 @@ def _ajustar_resultado_flotante(active, wins, gan, perd, margen_drawdown, margen
 
     Si el trade GANA y el margen EFECTIVO (el menor entre drawdown y diario -- en la realidad el
     precio toca la barrera mas cercana primero, PRD/README) ya era menor que lo que arriesgaba, se
-    resortea con ese margen: sigue ganando con probabilidad margen/(margen+ganancia), o se resuelve
-    como si hubiera perdido exactamente ese margen. No hace falta distinguir despues si el corte
+    resortea con ese margen: sigue ganando con la probabilidad de que el precio NO haya tocado el
+    margen antes de llegar a la ganancia, DADO que el trade_file ya dice que llego a la ganancia
+    antes que a la perdida completa. Con precio sin tendencia (m = margen, g = ganancia, p = perdida):
+
+        P(gana con stop m | gana con stop p) = [m/(m+g)] / [p/(p+g)] = m*(p+g) / (p*(m+g))
+
+    Tiende a 1 cuando el margen se acerca a la perdida del trade y a 0 cuando no queda margen. Si no
+    sigue ganando, se resuelve como si hubiera perdido exactamente ese margen. No hace falta distinguir despues si el corte
     fue "de drawdown" o "de limite diario" -- los chequeos posteriores (balance vs piso, PnL del
     dia vs limite) ya detectan solos la consecuencia correcta a partir del balance resultante.
 
@@ -128,7 +134,7 @@ def _ajustar_resultado_flotante(active, wins, gan, perd, margen_drawdown, margen
         # dispara_ganador descarta despues via np.where -- con margen_efectivo+gan == 0 en algun
         # path irrelevante, numpy avisa "divide by zero" aunque el resultado nunca se use.
         with np.errstate(divide="ignore", invalid="ignore"):
-            sigue_ganando = u < margen_efectivo / (margen_efectivo + gan)
+            sigue_ganando = u < margen_efectivo * (perd + gan) / (perd * (margen_efectivo + gan))
         wins = np.where(dispara_ganador, sigue_ganando, wins)
         perd = np.where(dispara_ganador & ~sigue_ganando, margen_efectivo, perd)
 
