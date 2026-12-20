@@ -16,7 +16,8 @@ y en el caso típico cada prueba que compras, dadas las reglas de la firma y tu 
 4. **Resultados:** valor esperado por prueba, resultado típico (mediana), probabilidad de terminar con ganancia,
    probabilidad de fallar en cada fase, embudo por retiro y riesgo de ruina del capital destinado a pruebas.
 
-Las simulaciones se guardan en el navegador, se comparan lado a lado y se exportan a JSON.
+Las simulaciones se guardan en el navegador, se comparan lado a lado y se exportan a CSV (una fila por
+simulación, para Excel) o a JSON (copia completa, importable).
 
 ## Arquitectura
 

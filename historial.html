@@ -29,12 +29,13 @@
     <div class="section-title">
       <div class="page-head"><span class="eyebrow">Historial</span><h2>Historial de simulaciones</h2></div>
       <div class="actions">
+        <button type="button" class="btn" id="btn-exportar-csv">Exportar CSV</button>
         <button type="button" class="btn btn--secondary" id="btn-exportar">Exportar JSON</button>
         <label class="btn btn--secondary" for="importar">Importar JSON</label>
         <input type="file" id="importar" accept=".json,application/json" class="hidden">
       </div>
     </div>
-    <p class="muted small">Las simulaciones se guardan solo en este navegador. Exporta el archivo JSON para respaldarlas o llevarlas a otro equipo.</p>
+    <p class="muted small">Las simulaciones se guardan solo en este navegador. El CSV trae una fila por simulación con rentabilidad, riesgo y tiempo, para comparar en Excel. El JSON es la copia completa, la que se puede volver a importar aquí.</p>
     <div id="estado" class="notice hidden" role="status"></div>
 
     <div id="vacio" class="card empty hidden">
@@ -82,7 +83,7 @@
       const lista = CE.listarCorridas();
       document.getElementById("vacio").classList.toggle("hidden", lista.length > 0);
       document.getElementById("tabla").classList.toggle("hidden", lista.length === 0);
-      document.getElementById("btn-exportar").disabled = lista.length === 0;
+      ["btn-exportar-csv", "btn-exportar"].forEach(id => { document.getElementById(id).disabled = lista.length === 0; });
       filas.innerHTML = lista.map(c => {
         const r = c.resultado;
         const signo = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
@@ -117,14 +118,11 @@
       avisar(`Se eliminó «${c?.nombre ?? id}».`, "info");
     });
 
-    document.getElementById("btn-exportar").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(CE.listarCorridas(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `challenge-engine-historial-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
+    const nombreArchivo = extension => `challenge-engine-historial-${new Date().toISOString().slice(0, 10)}.${extension}`;
+    document.getElementById("btn-exportar-csv").addEventListener("click", () =>
+      CE.descargar(nombreArchivo("csv"), CE.corridasACSV(CE.listarCorridas()), "text/csv;charset=utf-8"));
+    document.getElementById("btn-exportar").addEventListener("click", () =>
+      CE.descargar(nombreArchivo("json"), JSON.stringify(CE.listarCorridas(), null, 2), "application/json"));
 
     document.getElementById("importar").addEventListener("change", async e => {
       const f = e.target.files[0];

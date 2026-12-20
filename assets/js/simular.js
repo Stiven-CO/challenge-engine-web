@@ -47,7 +47,15 @@
     archivo: null,         // {nombre, n_trades, n_dias, acierto}
     reglas: null, sistema: null, params: null,
     ultimo: null,          // respuesta del motor de la última simulación
+    entrada: null,         // reglas, sistema y archivo con los que se calculó `ultimo`
+    secuencias: null,      // métricas de calendario calculadas para `ultimo`
+    guardadoId: null,      // id de `ultimo` en el historial, si está guardada
   };
+
+  function entradaActual() {
+    const x = estado.sistemaExtra;
+    return { reglas: estado.reglas, sistema: x, archivo: x.origen === "archivo" && estado.archivo ? { ...estado.archivo } : null };
+  }
 
   // ================================================================ navegación entre pasos
   function irA(paso) {
@@ -385,6 +393,7 @@
       trades: x.origen === "archivo" ? estado.trades : null,
       params: { ...params, pi: x.pi ?? null, trades_per_day: x.trades_per_day ?? null },
     };
+    const entrada = entradaActual();
     const btn = $("#btn-simular");
     btn.disabled = true;
     const t0 = performance.now();
@@ -403,7 +412,9 @@
     estadoMotor(`Simulación completada en ${CE.num(segundos, 1)} s.`, false);
     estado.params = params;
     estado.ultimo = { ...resp, segundos };
-    estado.guardado = false;
+    estado.entrada = entrada;
+    estado.secuencias = null;
+    estado.guardadoId = null;
     $("#nombre-corrida").value = "";
     pintarAvisos(resp.avisos);
     pintarResultados(estado.ultimo, { params, retiros: x.retiros_objetivo });
@@ -497,6 +508,9 @@
     const errores = [];
     if (!x || !params) errores.push("Ejecuta primero la simulación.");
     else if (x.origen === "archivo" && !estado.trades) errores.push("Vuelve a subir el archivo de trades en el paso 2 para calcular las secuencias.");
+    else if (JSON.stringify(entradaActual()) !== JSON.stringify(estado.entrada)) {
+      errores.push("Las reglas, el sistema o el archivo no son los de esta simulación. Vuelve a simular para calcular las secuencias.");
+    }
     if (!motorListo) errores.push("El motor todavía se está cargando.");
     mostrarErrores("errores-secuencias", errores);
     if (errores.length || pendiente) return;
@@ -508,6 +522,7 @@
       params: { capital_negocio: params.capital_negocio, seed: params.seed, horizon_days: params.horizon_days,
                 n_divisiones: nDiv, pi: x.pi ?? null, trades_per_day: x.trades_per_day ?? null },
     };
+    const simulacion = estado.ultimo;
     const btn = $("#btn-secuencias"), caja = $("#estado-secuencias");
     btn.disabled = true;
     caja.classList.remove("hidden");
@@ -523,8 +538,17 @@
       mostrarErrores("errores-secuencias", [traducir(resp.error)]);
       return;
     }
-    caja.innerHTML = `<span>Secuencias calculadas en ${CE.num((performance.now() - t0) / 1000, 1)} s.</span>`;
-    pintarSecuencias(resp.secuencias, x);
+    if (estado.ultimo !== simulacion) return;   // se abrió otra simulación mientras se calculaban
+    const d = resp.secuencias, real = d.secuencias.find(s => s.es_orden_real) || {};
+    // sin las curvas de cada orden: son grandes para el almacenamiento del navegador
+    estado.secuencias = {
+      n_divisiones: d.n_divisiones, n_dias: d.n_dias, seed: d.seed, motor: estado.motorVersion, metricas: d.metricas,
+      orden_real: { dia_primer_retiro: real.dia_primer_retiro, dias_hasta_recupero_tarifas: real.dias_hasta_recupero_tarifas },
+    };
+    const anadidas = estado.guardadoId && CE.actualizarCorrida(estado.guardadoId, { secuencias: estado.secuencias });
+    caja.innerHTML = `<span>Secuencias calculadas en ${CE.num((performance.now() - t0) / 1000, 1)} s.` +
+      `${anadidas ? " Se añadieron a la simulación guardada." : ""}</span>`;
+    pintarSecuencias(d, x);
   });
 
   function pintarSecuencias(d, x) {
@@ -681,20 +705,20 @@
   $("#btn-guardar").addEventListener("click", () => {
     if (!estado.ultimo) return;
     const caja = $("#estado-guardado");
-    if (estado.guardado) {
+    if (estado.guardadoId) {
       caja.className = "notice notice--info"; caja.textContent = "Esta simulación ya está guardada en el historial.";
       return;
     }
-    const x = estado.sistemaExtra;
+    const { reglas, sistema: x, archivo } = estado.entrada;
     const nombre = $("#nombre-corrida").value.trim() ||
-      `${CE.usd(estado.reglas.A0)} · ${x.origen === "archivo" ? estado.archivo.nombre : `acierto ${CE.pct(x.pi, 0)}`} · R:R ${CE.num(x.rr)}`;
+      `${CE.usd(reglas.A0)} · ${x.origen === "archivo" ? archivo.nombre : `acierto ${CE.pct(x.pi, 0)}`} · R:R ${CE.num(x.rr)}`;
     const corrida = {
       id: CE.nuevoId(), nombre, fecha: new Date().toISOString(), motor: estado.motorVersion,
-      entrada: { reglas: estado.reglas, sistema: x, archivo: estado.archivo ? { ...estado.archivo } : null, params: estado.params },
-      resultado: estado.ultimo.resultado, avisos: estado.ultimo.avisos,
+      entrada: { ...estado.entrada, params: estado.params },
+      resultado: estado.ultimo.resultado, avisos: estado.ultimo.avisos, secuencias: estado.secuencias,
     };
     const ok = CE.guardarCorrida(corrida);
-    estado.guardado = ok;
+    estado.guardadoId = ok ? corrida.id : null;
     caja.className = ok ? "notice notice--ok" : "notice notice--error";
     caja.innerHTML = ok ? `Guardada como «${CE.escapar(nombre)}». <a href="historial.html">Ver historial</a>`
                         : "No se pudo guardar: el almacenamiento del navegador no está disponible (¿modo privado?).";
@@ -720,7 +744,9 @@
     estado.reglas = reglas; estado.sistemaExtra = x; estado.sistema = sistemaParaMotor(x);
     estado.params = params; estado.archivo = c.entrada.archivo;
     estado.ultimo = { resultado: c.resultado, avisos: c.avisos };
-    estado.guardado = true;
+    estado.entrada = entradaActual();
+    estado.secuencias = c.secuencias ?? null;
+    estado.guardadoId = c.id;
     $("#nombre-corrida").value = c.nombre;
     if (x.origen === "archivo") {
       const caja = $("#archivo-resumen");
