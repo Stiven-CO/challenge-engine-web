@@ -6,3 +6,6 @@ node_modules/
 
 # configuración local del editor
 .vscode/
+
+# carpeta data
+/data
